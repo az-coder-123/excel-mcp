@@ -46,7 +46,7 @@ The registry stays at 103 tools, but only the active profile is **advertised** v
 
 | Profile | Advertised | Contents |
 |---------|-----------|----------|
-| `minimal` *(default)* | 20 | health, full workbook lifecycle (open/create/save/close/context), list sheets, read/write, format_cells/format_worksheet, number format, column stats, filter, duplicates, CSV I/O, add_chart |
+| `minimal` *(default)* | 23 | health, full workbook & worksheet CRUD (open/create/save/close, list/add/rename/delete sheets), insert/delete rows, read/write/sort, format_cells, column stats, filter, duplicates, CSV I/O, add_chart |
 | `standard` | ~72 | everything above + worksheets, formatting, charts, conditional formats (including list), comments/validation (including remove), pivot, analysis, accounting essentials |
 | `full` | all 103 | + protection suite, corporate finance (NPV/IRR/depreciation/tax/aging/amortization), formula auditing, layout extras |
 
@@ -59,7 +59,7 @@ The registry stays at 103 tools, but only the active profile is **advertised** v
 ## Verifying locally
 
 ```bash
-# default (minimal) — advertises 20 core tools
+# default (minimal) — advertises 23 core tools
 npm start
 
 # broad coverage (~72 tools)

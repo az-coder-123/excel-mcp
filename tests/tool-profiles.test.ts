@@ -60,7 +60,7 @@ describe('Tool profiles', () => {
     expect(full).toHaveLength(TOOL_DEFINITIONS.length);
     expect(standard.length).toBeLessThan(full.length);
     expect(minimal.length).toBeLessThan(standard.length);
-    expect(minimal.length).toBeLessThanOrEqual(20);
+    expect(minimal.length).toBeLessThanOrEqual(25);
 
     for (const name of minimal) {
       expect(standard).toContain(name);
@@ -86,6 +86,23 @@ describe('Tool profiles', () => {
     for (const tool of TOOL_DEFINITIONS) {
       expect(tool.name).toMatch(/^excel_[a-z][a-z0-9]*(_[a-z0-9]+)*$/);
     }
+  });
+
+  it('minimal profile has zero dangling cross-references to unadvertised tools', () => {
+    const minimalTools = getActiveToolDefinitions('minimal');
+    const advertised = new Set(minimalTools.map((t) => t.name));
+    const dangling: Array<{ tool: string; ref: string }> = [];
+
+    for (const tool of minimalTools) {
+      const refs = [...tool.description.matchAll(/excel_[a-z0-9_]+/g)].map((m) => m[0]);
+      for (const ref of refs) {
+        if (!advertised.has(ref)) {
+          dangling.push({ tool: tool.name, ref });
+        }
+      }
+    }
+
+    expect(dangling).toEqual([]);
   });
 
   it('standard profile includes completeness tools (remove validation & list conditional formats)', () => {

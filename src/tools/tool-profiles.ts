@@ -20,9 +20,10 @@ export const TOOL_PROFILE_ENV_VAR = 'MCP_TOOL_PROFILE';
 export const DEFAULT_TOOL_PROFILE: ToolProfile = 'minimal';
 
 /**
- * Minimal profile (default): the lean 20-tool set covering the full workbook
- * lifecycle, reading, writing, formatting, analysis, CSV I/O, and charting
- * with zero overlapping wrappers (aligned with Glama TDQS tool-count norms).
+ * Minimal profile (default): the lean 23-tool set covering full workbook and
+ * worksheet CRUD, row insertion/deletion, cell/range read/write/sort,
+ * general-purpose formatting, analysis, duplicates, CSV I/O, and charting with
+ * zero overlapping wrappers (aligned with Glama TDQS norms).
  */
 const MINIMAL_TOOLS: ReadonlySet<string> = new Set([
   'excel_check_server_health',
@@ -30,15 +31,18 @@ const MINIMAL_TOOLS: ReadonlySet<string> = new Set([
   'excel_create_workbook',
   'excel_save_workbook',
   'excel_close_workbook',
-  'excel_get_workbook_context',
   'excel_list_worksheets',
+  'excel_add_worksheet',
+  'excel_rename_worksheet',
+  'excel_delete_worksheet',
+  'excel_insert_rows',
+  'excel_delete_rows',
   'excel_read_cell',
   'excel_read_range',
   'excel_write_cell',
   'excel_write_batch',
+  'excel_sort_range',
   'excel_format_cells',
-  'excel_format_worksheet',
-  'excel_set_number_format',
   'excel_get_column_stats',
   'excel_filter_data',
   'excel_manage_duplicates',
@@ -46,6 +50,27 @@ const MINIMAL_TOOLS: ReadonlySet<string> = new Set([
   'excel_export_csv',
   'excel_add_chart',
 ]);
+
+/**
+ * Profile-scoped description overrides for `minimal` so advertised tools never
+ * reference sibling tools that are only advertised in `standard` or `full`.
+ */
+export const MINIMAL_DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
+  excel_read_cell:
+    'Read a single cell\'s value and data type (string, number, boolean, date, formula, or error) without modifying the sheet. For a rectangular block of cells use excel_read_range.',
+  excel_add_worksheet:
+    'Add a new blank worksheet with the given name to an opened workbook in memory. Fails if a sheet with that name already exists; call excel_list_worksheets first to inspect existing names.',
+  excel_insert_rows:
+    'Insert one or more blank rows above startRow, shifting existing rows downward in memory. Counterpart: excel_delete_rows.',
+  excel_format_cells:
+    'Apply style attributes (font, fill, border, alignment, wrapText, numberFormat) to one cell or a rectangular range in memory. Omit endCell to format only startCell.',
+  excel_add_chart:
+    'Insert a chart (column, bar, line, pie, doughnut, area, scatter, or radar) visualizing a rectangular data range, anchored at targetCell in memory.',
+  excel_get_column_stats:
+    'Compute read-only statistics for one column: count, sum, min, max, mean, median, and standard deviation (ignoring empty and non-numeric cells). To filter rows by conditions use excel_filter_data.',
+  excel_filter_data:
+    'Query rows in a range matching column/operator/value conditions and return matching rows read-only without modifying the sheet. To reorder rows in place use excel_sort_range.',
+};
 
 /**
  * Standard profile (default): full breadth across every domain while leaving
@@ -237,7 +262,15 @@ export function getActiveToolDefinitions(profile: ToolProfile = getToolProfileFr
   if (!allowed) {
     return [...TOOL_DEFINITIONS];
   }
-  return TOOL_DEFINITIONS.filter((tool) => allowed.has(tool.name));
+  const filtered = TOOL_DEFINITIONS.filter((tool) => allowed.has(tool.name));
+  if (profile === 'minimal') {
+    return filtered.map((tool) =>
+      MINIMAL_DESCRIPTION_OVERRIDES[tool.name]
+        ? { ...tool, description: MINIMAL_DESCRIPTION_OVERRIDES[tool.name] }
+        : tool
+    );
+  }
+  return filtered;
 }
 
 /** Number of tools advertised by a profile. */

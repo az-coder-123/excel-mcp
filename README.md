@@ -62,7 +62,7 @@ The server ships **103 tools**, but advertising all of them to an LLM wastes con
 
 | Profile | Advertised tools | Use when |
 |---------|-----------------|----------|
-| `minimal` *(default)* | 20 | Lean agents covering the full workbook lifecycle, read/write, formatting, analysis, CSV I/O, and charting with zero overlapping tools |
+| `minimal` *(default)* | 23 | Lean agents covering full workbook & worksheet CRUD, row insert/delete, read/write/sort, formatting, analysis, CSV I/O, and charting with zero overlapping tools |
 | `standard` | ~72 | Broad coverage minus niche suites (protection, corporate finance, formula auditing) |
 | `full` | all 103 | You need the complete finance/protection/audit toolkits |
 
@@ -83,7 +83,7 @@ This server works seamlessly with MCP-compatible tools in VS Code. See the dedic
 
 ## Available Tools
 
-For detailed parameter references, see the [Tools Reference](docs/tools/README.md). The tables below list the full registry (`full` profile); the default `minimal` profile advertises the 20 core tools — see [Tool Profiles](#tool-profiles-context-size-control).
+For detailed parameter references, see the [Tools Reference](docs/tools/README.md). The tables below list the full registry (`full` profile); the default `minimal` profile advertises the 23 core tools — see [Tool Profiles](#tool-profiles-context-size-control).
 
 ### System
 

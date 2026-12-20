@@ -62,7 +62,7 @@ export class ExcelMCPServer {
           'Excel MCP Server operates on local Excel files (.xlsx, .xls, .xlsm, .xlsb) inside configured allowed paths.',
           'Standard workflow: call excel_open_workbook (or excel_create_workbook) first to load a workbook into memory, use excel_list_worksheets or excel_get_workbook_context to inspect sheet names, perform read/write/format/analysis operations referencing the opened workbook name, call excel_save_workbook to persist changes to disk, and call excel_close_workbook when finished.',
           'All edits stay in memory until excel_save_workbook is called; closing without saving discards unsaved changes.',
-          'By default the lean 20-tool profile is advertised; set MCP_TOOL_PROFILE=standard or MCP_TOOL_PROFILE=full to advertise additional formatting, accounting, protection, and formula-auditing tools (all 103 tools remain callable in every profile).',
+          'By default the lean 23-tool profile is advertised; set MCP_TOOL_PROFILE=standard or MCP_TOOL_PROFILE=full to advertise additional formatting, accounting, protection, and formula-auditing tools (all 103 tools remain callable in every profile).',
         ].join(' '),
       }
     );
