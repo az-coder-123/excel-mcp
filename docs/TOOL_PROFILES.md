@@ -46,8 +46,8 @@ The registry stays at 103 tools, but only the active profile is **advertised** v
 
 | Profile | Advertised | Contents |
 |---------|-----------|----------|
-| `minimal` | ~18 | health, workbook lifecycle, read/write, format_cells/format_worksheet, number format, column stats, filter, duplicates, CSV, add_chart |
-| `standard` *(default)* | ~70 | everything above + worksheets, formatting, charts, conditional formats, comments/validation, pivot, analysis, accounting essentials |
+| `minimal` *(default)* | 20 | health, full workbook lifecycle (open/create/save/close/context), list sheets, read/write, format_cells/format_worksheet, number format, column stats, filter, duplicates, CSV I/O, add_chart |
+| `standard` | ~72 | everything above + worksheets, formatting, charts, conditional formats (including list), comments/validation (including remove), pivot, analysis, accounting essentials |
 | `full` | all 103 | + protection suite, corporate finance (NPV/IRR/depreciation/tax/aging/amortization), formula auditing, layout extras |
 
 ## Backward compatibility
@@ -59,14 +59,14 @@ The registry stays at 103 tools, but only the active profile is **advertised** v
 ## Verifying locally
 
 ```bash
-# default (standard) — advertises ~70 tools
+# default (minimal) — advertises 20 core tools
 npm start
+
+# broad coverage (~72 tools)
+MCP_TOOL_PROFILE=standard npm start
 
 # all 103 tools
 MCP_TOOL_PROFILE=full npm start
-
-# lean set (~18 tools)
-MCP_TOOL_PROFILE=minimal npm start
 ```
 
 Profile integrity is covered by `tests/tool-profiles.test.ts` (membership validity, nesting, alias execution, naming conventions).

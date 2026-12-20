@@ -6,9 +6,9 @@
  * Rationale (Glama TDQS "Tool Count 1/5"): a flat list of 100+ tools is
  * unusable for LLM agents. The full registry stays executable, but only the
  * active profile is advertised. Configure via MCP_TOOL_PROFILE:
- *   - minimal  (~18 tools): lean everyday read/write/format/analyze set
- *   - standard (~70 tools, default): broad coverage minus niche suites
- *   - full     (all tools): finance suite, protection, formula auditing, etc.
+ *   - minimal  (20 tools, default): lean everyday read/write/format/analyze set
+ *   - standard (~72 tools): broad coverage minus niche suites
+ *   - full     (all 103 tools): finance suite, protection, formula auditing, etc.
  */
 
 import { ToolDefinition, ToolProfile } from '../types/index.js';
@@ -17,17 +17,20 @@ import { TOOL_DEFINITIONS } from './definitions/index.js';
 /** Environment variable used to select the active profile. */
 export const TOOL_PROFILE_ENV_VAR = 'MCP_TOOL_PROFILE';
 
-export const DEFAULT_TOOL_PROFILE: ToolProfile = 'standard';
+export const DEFAULT_TOOL_PROFILE: ToolProfile = 'minimal';
 
 /**
- * Minimal profile: the lean set for agents that only need core spreadsheet
- * automation. Kept close to the ~15-tool norm used by TDQS scoring.
+ * Minimal profile (default): the lean 20-tool set covering the full workbook
+ * lifecycle, reading, writing, formatting, analysis, CSV I/O, and charting
+ * with zero overlapping wrappers (aligned with Glama TDQS tool-count norms).
  */
 const MINIMAL_TOOLS: ReadonlySet<string> = new Set([
   'excel_check_server_health',
   'excel_open_workbook',
   'excel_create_workbook',
   'excel_save_workbook',
+  'excel_close_workbook',
+  'excel_get_workbook_context',
   'excel_list_worksheets',
   'excel_read_cell',
   'excel_read_range',
@@ -100,6 +103,7 @@ const STANDARD_TOOLS: ReadonlySet<string> = new Set([
   'excel_remove_comment',
   'excel_add_hyperlink',
   'excel_add_data_validation',
+  'excel_remove_data_validation',
   // Charts
   'excel_add_chart',
   'excel_update_chart',
@@ -108,6 +112,7 @@ const STANDARD_TOOLS: ReadonlySet<string> = new Set([
   // Conditional formatting
   'excel_add_conditional_format',
   'excel_remove_conditional_format',
+  'excel_list_conditional_formats',
   // Data utilities
   'excel_manage_duplicates',
   'excel_apply_lookup',

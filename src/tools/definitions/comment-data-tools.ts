@@ -22,7 +22,7 @@ export const COMMENT_DATA_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_remove_comment',
     description:
-      'Remove the note (comment) from a cell. Counterpart of excel_add_comment.',
+      'Remove the hover note (comment) from a cell without altering the cell value (destructive to the note text). Counterpart: excel_add_comment.',
     parameters: [
       { name: 'filename', type: 'string', description: 'Opened workbook name', required: true },
       { name: 'worksheet', type: 'string', description: 'Worksheet name', required: true },

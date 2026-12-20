@@ -40,7 +40,7 @@ export const WORKBOOK_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_save_workbook',
-    description: 'Persist all changes of an opened workbook to disk (optionally to a new path). Changes stay in memory until this is called.',
+    description: 'Persist all in-memory changes of an opened workbook to disk. Overwrites the original file unless outputPath is provided (which saves a copy at the new path). Changes stay in memory until this is called.',
     parameters: [
       {
         name: 'filename',

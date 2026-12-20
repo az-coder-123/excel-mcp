@@ -5,6 +5,7 @@
  */
 import ExcelJS from 'exceljs';
 import { TOOL_DEFINITIONS, getAllToolNames } from '../src/tools/tool-definitions.js';
+import { buildMcpTool } from '../src/tools/tool-annotations.js';
 import {
   DEFAULT_TOOL_PROFILE,
   LEGACY_TOOL_ALIASES,
@@ -32,19 +33,19 @@ const config = (overrides: Partial<PermissionConfig> = {}): PermissionConfig => 
 });
 
 describe('Tool profiles', () => {
-  it('default profile is standard', () => {
-    expect(DEFAULT_TOOL_PROFILE).toBe('standard');
-    expect(resolveToolProfile(undefined)).toBe('standard');
-    expect(resolveToolProfile('bogus')).toBe('standard');
-    expect(resolveToolProfile('minimal')).toBe('minimal');
+  it('default profile is minimal', () => {
+    expect(DEFAULT_TOOL_PROFILE).toBe('minimal');
+    expect(resolveToolProfile(undefined)).toBe('minimal');
+    expect(resolveToolProfile('bogus')).toBe('minimal');
+    expect(resolveToolProfile('standard')).toBe('standard');
     expect(resolveToolProfile('full')).toBe('full');
   });
 
   it('reads MCP_TOOL_PROFILE from the environment (case/space tolerant)', () => {
-    expect(getToolProfileFromEnv({})).toBe('standard');
+    expect(getToolProfileFromEnv({})).toBe('minimal');
     expect(getToolProfileFromEnv({ MCP_TOOL_PROFILE: 'FULL' })).toBe('full');
-    expect(getToolProfileFromEnv({ MCP_TOOL_PROFILE: ' minimal ' })).toBe('minimal');
-    expect(getToolProfileFromEnv({ MCP_TOOL_PROFILE: 'nonsense' })).toBe('standard');
+    expect(getToolProfileFromEnv({ MCP_TOOL_PROFILE: ' standard ' })).toBe('standard');
+    expect(getToolProfileFromEnv({ MCP_TOOL_PROFILE: 'nonsense' })).toBe('minimal');
   });
 
   it('profile membership references only existing tools', () => {
@@ -87,10 +88,55 @@ describe('Tool profiles', () => {
     }
   });
 
+  it('standard profile includes completeness tools (remove validation & list conditional formats)', () => {
+    const standard = getActiveToolDefinitions('standard').map((t) => t.name);
+    expect(standard).toContain('excel_remove_data_validation');
+    expect(standard).toContain('excel_list_conditional_formats');
+  });
+
   it('every tool has a substantive, disambiguated description', () => {
     for (const tool of TOOL_DEFINITIONS) {
-      expect(tool.description.length).toBeGreaterThan(40);
+      expect(tool.description.length).toBeGreaterThanOrEqual(80);
       expect(tool.description.trim()).toBe(tool.description);
+    }
+  });
+
+  it('every MCP tool emits valid annotations and complete nested JSON Schemas', () => {
+    for (const def of TOOL_DEFINITIONS) {
+      const mcpTool = buildMcpTool(def);
+
+      // Annotations must be present and consistent
+      expect(mcpTool.annotations).toBeDefined();
+      expect(mcpTool.annotations?.title).toMatch(/^Excel: /);
+      expect(typeof mcpTool.annotations?.readOnlyHint).toBe('boolean');
+      expect(typeof mcpTool.annotations?.destructiveHint).toBe('boolean');
+      expect(typeof mcpTool.annotations?.idempotentHint).toBe('boolean');
+      expect(mcpTool.annotations?.openWorldHint).toBe(false);
+
+      // Read-only tools must never be marked destructive
+      if (mcpTool.annotations?.readOnlyHint) {
+        expect(mcpTool.annotations.destructiveHint).toBe(false);
+      }
+
+      // Every array param must have `items`, and every object param must have `properties` or `additionalProperties`
+      const props = (mcpTool.inputSchema.properties ?? {}) as Record<string, Record<string, unknown>>;
+      for (const [paramName, schema] of Object.entries(props)) {
+        if (schema.type === 'array') {
+          expect({ tool: def.name, param: paramName, hasItems: Boolean(schema.items) }).toEqual({
+            tool: def.name,
+            param: paramName,
+            hasItems: true,
+          });
+        }
+        if (schema.type === 'object') {
+          const hasShape = Boolean(schema.properties) || schema.additionalProperties !== undefined;
+          expect({ tool: def.name, param: paramName, hasShape }).toEqual({
+            tool: def.name,
+            param: paramName,
+            hasShape: true,
+          });
+        }
+      }
     }
   });
 

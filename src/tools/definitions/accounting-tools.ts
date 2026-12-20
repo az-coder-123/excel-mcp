@@ -14,7 +14,7 @@ export const ACCOUNTING_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_financial_sum',
     description:
-      'Sum a value range, optionally filtered by a criteria column/value (like SUMIF) — e.g. total revenue for one region. Returns the computed total without modifying the sheet. For a statistical breakdown (min/max/avg) use excel_get_column_stats; to place totals in cells use excel_write_cell with a SUM formula.',
+      'Sum numeric cells in a range (ignoring empty and non-numeric cells), optionally filtered by a criteria column/value (like SUMIF). Read-only: returns the computed total without modifying the sheet. For a statistical breakdown (min/max/avg) use excel_get_column_stats; to place totals in cells use excel_write_cell with a SUM formula.',
     parameters: [
       { name: 'filename', type: 'string', description: 'Opened workbook name', required: true },
       { name: 'worksheet', type: 'string', description: 'Worksheet name', required: true },
@@ -28,7 +28,7 @@ export const ACCOUNTING_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_financial_average',
     description:
-      'Average the numeric values in a range and return the result without modifying the sheet. For full column statistics (count/min/max/avg/stddev) use excel_get_column_stats.',
+      'Average numeric values in a range (ignoring empty and non-numeric cells) and return the result without modifying the sheet. For full column statistics (count/min/max/avg/stddev) use excel_get_column_stats.',
     parameters: [
       { name: 'filename', type: 'string', description: 'Opened workbook name', required: true },
       { name: 'worksheet', type: 'string', description: 'Worksheet name', required: true },

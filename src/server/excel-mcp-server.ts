@@ -16,8 +16,9 @@ import { Logger } from '../utils/logger.js';
 import { PermissionChecker } from '../security/permission-checker.js';
 import { ExcelService } from '../services/excel-service.js';
 import { ToolHandler } from '../tools/tool-handler.js';
+import { buildMcpTool } from '../tools/tool-annotations.js';
 import { getActiveToolDefinitions, getToolProfileInfo, resolveToolProfile } from '../tools/tool-profiles.js';
-import { ServerConfig, PermissionConfig, ToolDefinition } from '../types/index.js';
+import { ServerConfig, PermissionConfig } from '../types/index.js';
 
 export class ExcelMCPServer {
   private server: Server;
@@ -114,11 +115,7 @@ export class ExcelMCPServer {
       const activeTools = getActiveToolDefinitions(this.config.toolProfile);
       this.logger.debug(`Listing available tools (${activeTools.length} advertised)`);
 
-      const tools: Tool[] = activeTools.map((def) => ({
-        name: def.name,
-        description: def.description,
-        inputSchema: this.buildInputSchema(def),
-      }));
+      const tools: Tool[] = activeTools.map((def) => buildMcpTool(def));
 
       return { tools };
     });
@@ -140,32 +137,10 @@ export class ExcelMCPServer {
   }
 
   /**
-   * Build JSON Schema for tool input
+   * Return the exact MCP Tool objects advertised for the active profile.
    */
-  private buildInputSchema(toolDef: ToolDefinition): Tool['inputSchema'] {
-    const properties: Record<string, object> = {};
-    const required: string[] = [];
-
-    for (const param of toolDef.parameters) {
-      properties[param.name] = {
-        type: param.type,
-        description: param.description,
-      };
-
-      if (param.enum) {
-        (properties[param.name] as Record<string, unknown>).enum = param.enum;
-      }
-
-      if (param.required) {
-        required.push(param.name);
-      }
-    }
-
-    return {
-      type: 'object',
-      properties,
-      required,
-    };
+  public getAdvertisedTools(): Tool[] {
+    return getActiveToolDefinitions(this.config.toolProfile).map((def) => buildMcpTool(def));
   }
 
   /**

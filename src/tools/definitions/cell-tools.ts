@@ -241,7 +241,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_sort_range',
-    description: 'Sort a rectangular range by one column, ascending or descending.',
+    description: 'Sort a rectangular range in place by one column (1-based index), ascending or descending. Modifies cell order in memory until saved; to query rows without altering the sheet use excel_filter_data.',
     parameters: [
       {
         name: 'filename',

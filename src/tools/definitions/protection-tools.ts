@@ -45,7 +45,7 @@ export const PROTECTION_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_unprotect_worksheet',
-    description: 'Remove worksheet protection — counterpart of excel_protect_worksheet.',
+    description: 'Remove worksheet protection so locked cells can be edited again (requires the original password if one was set). Counterpart: excel_protect_worksheet.',
     parameters: [
       {
         name: 'filename',
@@ -126,7 +126,7 @@ export const PROTECTION_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_unprotect_workbook',
-    description: 'Remove workbook structure protection — counterpart of excel_protect_workbook.',
+    description: 'Remove workbook structure protection (not supported by the ExcelJS engine — returns an honest error). Counterpart: excel_protect_workbook.',
     parameters: [
       {
         name: 'filename',

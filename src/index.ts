@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Excel MCP Server - Main Entry Point
  * Clean Architecture: Dependency injection and application bootstrap

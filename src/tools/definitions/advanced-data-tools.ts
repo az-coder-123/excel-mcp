@@ -92,7 +92,7 @@ export const ADVANCED_DATA_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_import_csv',
     description:
-      'Parse CSV text and write it into a worksheet starting at a cell (numbers are coerced). Counterpart: excel_export_csv.',
+      'Parse raw CSV text and write rows into a worksheet starting at startCell (numeric strings are coerced; overwrites existing cells in the target footprint in memory). Counterpart: excel_export_csv.',
     parameters: [
       { name: 'filename', type: 'string', description: 'Opened workbook name', required: true },
       { name: 'worksheet', type: 'string', description: 'Worksheet name', required: true },
@@ -105,7 +105,7 @@ export const ADVANCED_DATA_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_export_csv',
     description:
-      'Serialize a worksheet range to CSV text (returns the CSV string). Counterpart: excel_import_csv.',
+      'Serialize a worksheet range to CSV text and return the string (read-only; does not write a file to disk). Counterpart: excel_import_csv.',
     parameters: [
       { name: 'filename', type: 'string', description: 'Opened workbook name', required: true },
       { name: 'worksheet', type: 'string', description: 'Worksheet name', required: true },
@@ -184,7 +184,13 @@ export const ADVANCED_DATA_TOOLS: ToolDefinition[] = [
       { name: 'filename', type: 'string', description: 'Opened workbook name', required: true },
       { name: 'sourceWorksheet', type: 'string', description: 'Worksheet holding the data', required: true },
       { name: 'columnLetter', type: 'string', description: 'Column whose values split the data', required: true },
-      { name: 'sheetNames', type: 'object', description: 'Optional value → sheet-name mapping', required: false },
+      {
+        name: 'sheetNames',
+        type: 'object',
+        description: 'Optional value → sheet-name mapping',
+        required: false,
+        additionalProperties: { type: 'string', description: 'Target worksheet name for this distinct value' },
+      },
       { name: 'includeHeader', type: 'boolean', description: 'Copy header row into each new sheet (default: true)', required: false },
     ],
     requiredPermissions: ['write'],

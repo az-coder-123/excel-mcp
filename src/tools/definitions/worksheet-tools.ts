@@ -21,7 +21,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_add_worksheet',
-    description: 'Add a new blank worksheet with the given name.',
+    description: 'Add a new blank worksheet with the given name to an opened workbook. Fails if a sheet with that name already exists; to duplicate an existing sheet with its data use excel_copy_worksheet.',
     parameters: [
       {
         name: 'filename',
@@ -40,7 +40,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_delete_worksheet',
-    description: 'Delete a worksheet and all its data (destructive).',
+    description: 'Permanently delete a worksheet and all its data from the opened workbook (destructive; cannot be undone once saved). Use excel_list_worksheets first to confirm the exact sheet name.',
     parameters: [
       {
         name: 'filename',
@@ -110,7 +110,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_insert_rows',
-    description: 'Insert blank rows above a row, shifting existing rows down.',
+    description: 'Insert one or more blank rows above startRow, shifting existing rows downward in memory. Counterpart: excel_delete_rows; for columns use excel_insert_columns.',
     parameters: [
       {
         name: 'filename',
@@ -141,7 +141,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_insert_columns',
-    description: 'Insert blank columns left of a column letter, shifting existing columns right.',
+    description: 'Insert one or more blank columns to the left of startColumn, shifting existing columns right in memory. Counterpart: excel_delete_columns; for rows use excel_insert_rows.',
     parameters: [
       {
         name: 'filename',
@@ -172,7 +172,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_delete_rows',
-    description: 'Delete rows and shift the rows below up (destructive).',
+    description: 'Delete one or more rows starting at startRow and shift rows below upward (destructive; removes all cell values in those rows). Counterpart: excel_insert_rows.',
     parameters: [
       {
         name: 'filename',
@@ -203,7 +203,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_delete_columns',
-    description: 'Delete columns and shift the columns to their right further left (destructive).',
+    description: 'Delete one or more columns starting at startColumn and shift columns to the right leftward (destructive; removes all cell values in those columns). Counterpart: excel_insert_columns.',
     parameters: [
       {
         name: 'filename',
@@ -234,7 +234,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_merge_cells',
-    description: 'Merge a rectangular range into one cell (keeps the top-left value).',
+    description: 'Merge a rectangular range into a single cell, keeping only the top-left cell value and discarding values in all other cells of the range (destructive). Counterpart: excel_unmerge_cells.',
     parameters: [
       {
         name: 'filename',
@@ -265,7 +265,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_unmerge_cells',
-    description: 'Unmerge a previously merged range — counterpart of excel_merge_cells.',
+    description: 'Split a previously merged cell range back into individual cells (only the top-left cell retains its value). Counterpart: excel_merge_cells.',
     parameters: [
       {
         name: 'filename',
@@ -364,7 +364,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_remove_filter',
-    description: 'Remove the auto-filter from a worksheet — counterpart of excel_add_filter.',
+    description: 'Remove the auto-filter dropdown buttons from a worksheet without deleting any row data. Counterpart: excel_add_filter.',
     parameters: [
       {
         name: 'filename',

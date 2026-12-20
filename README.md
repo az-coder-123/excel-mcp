@@ -62,13 +62,13 @@ The server ships **103 tools**, but advertising all of them to an LLM wastes con
 
 | Profile | Advertised tools | Use when |
 |---------|-----------------|----------|
-| `minimal` | ~18 | Lean agents that only read/write/format/analyze |
-| `standard` *(default)* | ~70 | Broad coverage minus niche suites (protection, corporate finance, formula auditing) |
+| `minimal` *(default)* | 20 | Lean agents covering the full workbook lifecycle, read/write, formatting, analysis, CSV I/O, and charting with zero overlapping tools |
+| `standard` | ~72 | Broad coverage minus niche suites (protection, corporate finance, formula auditing) |
 | `full` | all 103 | You need the complete finance/protection/audit toolkits |
 
 ```env
-# minimal | standard | full   (default: standard)
-MCP_TOOL_PROFILE=standard
+# minimal | standard | full   (default: minimal)
+MCP_TOOL_PROFILE=minimal
 ```
 
 > **Backward compatibility:** all 103 tools remain *executable* in every profile — the profile only controls what is advertised in `tools/list`. Legacy tool names (`excel_vlookup`, `excel_find_duplicates`, `excel_add_data_bar`, …) still execute via a built-in alias map, and retired tools return an error pointing at their replacement. See [docs/TOOL_PROFILES.md](docs/TOOL_PROFILES.md) for the consolidation map.
@@ -83,7 +83,7 @@ This server works seamlessly with MCP-compatible tools in VS Code. See the dedic
 
 ## Available Tools
 
-For detailed parameter references, see the [Tools Reference](docs/tools/README.md). The tables below list the full registry (`full` profile); the default `standard` profile advertises the most-used subset — see [Tool Profiles](#tool-profiles-context-size-control).
+For detailed parameter references, see the [Tools Reference](docs/tools/README.md). The tables below list the full registry (`full` profile); the default `minimal` profile advertises the 20 core tools — see [Tool Profiles](#tool-profiles-context-size-control).
 
 ### System
 

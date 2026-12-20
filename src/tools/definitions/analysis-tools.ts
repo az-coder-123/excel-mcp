@@ -147,8 +147,9 @@ export const ANALYSIS_TOOLS: ToolDefinition[] = [
       {
         name: 'operation',
         type: 'string',
-        description: 'Operation (count/sum/avg/max/min)',
+        description: 'Aggregation operation',
         required: true,
+        enum: ['count', 'sum', 'avg', 'max', 'min'],
       },
       {
         name: 'hasHeader',

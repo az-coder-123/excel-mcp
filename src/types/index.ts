@@ -57,6 +57,14 @@ export interface OperationResult<T = unknown> {
 }
 
 // Tool definition types
+export interface ToolAnnotations {
+  title?: string;
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+}
+
 export interface ToolParameter {
   name: string;
   type: 'string' | 'number' | 'boolean' | 'array' | 'object';
@@ -64,7 +72,8 @@ export interface ToolParameter {
   required: boolean;
   enum?: string[];
   items?: ToolParameter;
-  properties?: Record<string, { type: string; description?: string }>;
+  properties?: Record<string, { type: string; description?: string; enum?: string[] }>;
+  additionalProperties?: boolean | { type: string; description?: string };
 }
 
 export interface ToolDefinition {
@@ -72,6 +81,7 @@ export interface ToolDefinition {
   description: string;
   parameters: ToolParameter[];
   requiredPermissions: Permission[];
+  annotations?: ToolAnnotations;
 }
 
 // Tool exposure profiles (Glama TDQS: tool-count control)

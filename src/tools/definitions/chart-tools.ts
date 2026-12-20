@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const CHART_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_add_chart',
-    description: 'Insert a chart (column/bar/line/pie/doughnut/area/scatter/radar) visualizing a data range, anchored at a cell.',
+    description: 'Insert a chart (column/bar/line/pie/doughnut/area/scatter/radar) visualizing a data range, anchored at targetCell in memory. To modify or remove an existing chart use excel_update_chart / excel_delete_chart.',
     parameters: [
       {
         name: 'filename',
@@ -70,7 +70,7 @@ export const CHART_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_update_chart',
-    description: 'Point an existing chart (by index) at a new data range.',
+    description: 'Update an existing chart (identified by 0-based chartIndex from excel_list_charts) to point at a new data range. To create a new chart use excel_add_chart.',
     parameters: [
       {
         name: 'filename',
@@ -107,7 +107,7 @@ export const CHART_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_delete_chart',
-    description: 'Remove a chart from a worksheet (by index).',
+    description: 'Remove an existing chart from a worksheet by 0-based chartIndex (destructive; call excel_list_charts first to verify the index). Counterpart: excel_add_chart.',
     parameters: [
       {
         name: 'filename',
