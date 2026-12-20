@@ -1,7 +1,9 @@
 /**
  * Conditional Formatting Handlers
  * Single Responsibility: Conditional formatting tool handlers
- * (wires the previously-undispatched conditional formatting tools)
+ *
+ * TDQS consolidation: data-bar / color-scale / icon-set rules are routed
+ * through handleAddConditionalFormat based on ruleType.
  */
 
 import { OperationResult } from '../../types/index.js';
@@ -22,6 +24,38 @@ export class ConditionalFormattingHandlers extends BaseHandler {
     if (!filename || !worksheet || !startCell || !endCell || !ruleType) {
       return { success: false, error: 'Missing required parameters' };
     }
+
+    // Visual rule types route to their dedicated service implementations.
+    if (ruleType === 'dataBar') {
+      return this.excelService.addDataBar(
+        filename,
+        worksheet,
+        startCell,
+        endCell,
+        this.getStringArg(args, 'color')
+      );
+    }
+    if (ruleType === 'colorScale') {
+      return this.excelService.addColorScale(
+        filename,
+        worksheet,
+        startCell,
+        endCell,
+        this.getStringArg(args, 'minColor'),
+        this.getStringArg(args, 'midColor'),
+        this.getStringArg(args, 'maxColor')
+      );
+    }
+    if (ruleType === 'iconSet') {
+      return this.excelService.addIconSet(
+        filename,
+        worksheet,
+        startCell,
+        endCell,
+        this.getStringArg(args, 'iconSet') ?? '3Arrows'
+      );
+    }
+
     return this.excelService.addConditionalFormat(filename, worksheet, startCell, endCell, {
       ruleType,
       operator: this.getStringArg(args, 'operator'),
@@ -42,41 +76,12 @@ export class ConditionalFormattingHandlers extends BaseHandler {
     return this.excelService.removeConditionalFormat(filename, worksheet, startCell, endCell);
   }
 
-  async handleAddDataBar(args: Record<string, unknown>): Promise<OperationResult> {
+  async handleListConditionalFormats(args: Record<string, unknown>): Promise<OperationResult> {
     const filename = this.getStringArg(args, 'filename');
     const worksheet = this.getStringArg(args, 'worksheet');
-    const startCell = this.getStringArg(args, 'startCell');
-    const endCell = this.getStringArg(args, 'endCell');
-    const color = this.getStringArg(args, 'color');
-    if (!filename || !worksheet || !startCell || !endCell) {
+    if (!filename || !worksheet) {
       return { success: false, error: 'Missing required parameters' };
     }
-    return this.excelService.addDataBar(filename, worksheet, startCell, endCell, color);
-  }
-
-  async handleAddColorScale(args: Record<string, unknown>): Promise<OperationResult> {
-    const filename = this.getStringArg(args, 'filename');
-    const worksheet = this.getStringArg(args, 'worksheet');
-    const startCell = this.getStringArg(args, 'startCell');
-    const endCell = this.getStringArg(args, 'endCell');
-    const minColor = this.getStringArg(args, 'minColor');
-    const midColor = this.getStringArg(args, 'midColor');
-    const maxColor = this.getStringArg(args, 'maxColor');
-    if (!filename || !worksheet || !startCell || !endCell) {
-      return { success: false, error: 'Missing required parameters' };
-    }
-    return this.excelService.addColorScale(filename, worksheet, startCell, endCell, minColor, midColor, maxColor);
-  }
-
-  async handleAddIconSet(args: Record<string, unknown>): Promise<OperationResult> {
-    const filename = this.getStringArg(args, 'filename');
-    const worksheet = this.getStringArg(args, 'worksheet');
-    const startCell = this.getStringArg(args, 'startCell');
-    const endCell = this.getStringArg(args, 'endCell');
-    const iconSet = this.getStringArg(args, 'iconSet') ?? '3Arrows';
-    if (!filename || !worksheet || !startCell || !endCell) {
-      return { success: false, error: 'Missing required parameters' };
-    }
-    return this.excelService.addIconSet(filename, worksheet, startCell, endCell, iconSet);
+    return this.excelService.listConditionalFormats(filename, worksheet);
   }
 }

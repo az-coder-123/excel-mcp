@@ -5,6 +5,7 @@
 
 import { ExcelMCPServer } from './server/excel-mcp-server.js';
 import { ServerConfig, PermissionConfig } from './types/index.js';
+import { resolveToolProfile } from './tools/tool-profiles.js';
 
 // Configuration from environment variables
 function loadConfig(): Partial<ServerConfig> {
@@ -12,6 +13,7 @@ function loadConfig(): Partial<ServerConfig> {
     name: process.env.MCP_SERVER_NAME || 'excel-mcp',
     version: process.env.MCP_SERVER_VERSION || '1.0.0',
     logLevel: (process.env.MCP_LOG_LEVEL as ServerConfig['logLevel']) || 'info',
+    toolProfile: resolveToolProfile(process.env.MCP_TOOL_PROFILE),
   };
 
   // Parse permissions from environment

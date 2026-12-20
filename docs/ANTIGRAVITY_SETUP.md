@@ -130,7 +130,7 @@ If you want to configure the server only for a specific repository or share sett
 2. **Reload Antigravity IDE**:
    - Press `Cmd + Shift + P` (macOS) or `Ctrl + Shift + P` (Windows/Linux).
    - Select **Developer: Reload Window**, or simply start a new conversation session.
-3. The Antigravity runtime starts the Node.js server via `stdio` transport and registers all **127 Excel tools**.
+3. The Antigravity runtime starts the Node.js server via `stdio` transport and registers the Excel tools (70 are advertised in the default `standard` profile; set `MCP_TOOL_PROFILE=full` for all 103).
 
 ---
 
@@ -139,24 +139,24 @@ If you want to configure the server only for a specific repository or share sett
 Prompt Antigravity with any of the following natural commands:
 
 ### 1. Health & Status Check
-> "Kiểm tra kết nối và trạng thái của Excel MCP server."
-- The agent calls `excel_health_check` and reports memory, active workbooks, allowed paths, and tool readiness.
+> "Check the connection and status of the Excel MCP server."
+- The agent calls `excel_check_server_health` and reports memory, active workbooks, allowed paths, and tool readiness.
 
 ### 2. Creating & Formatting Workbooks
-> "Tạo file Excel mới tại `/Users/trannamlong/PROJECT/test.xlsx`, thêm bảng dữ liệu gồm cột 'Tháng', 'Doanh thu', 'Chi phí' và tô màu tiêu đề đậm."
+> "Create a new Excel file at `/Users/trannamlong/PROJECT/test.xlsx`, add a data table with the columns 'Month', 'Revenue', 'Cost', and make the header row bold."
 - The agent automatically calls:
   1. `excel_create_workbook`
   2. `excel_write_batch`
-  3. `excel_apply_header_style`
+  3. `excel_apply_table_style`
   4. `excel_save_workbook`
 
 ### 3. Financial & Accounting Calculations
-> "Tính giá trị hiện tại thuần (NPV) với lãi suất chiết khấu 10% cho dòng tiền tại Sheet1!B2:B10 trong file test.xlsx."
+> "Calculate the net present value (NPV) at a 10% discount rate for the cash flows in Sheet1!B2:B10 of test.xlsx."
 - The agent calls `excel_calculate_npv` using exact Excel-compatible semantics.
 
 ### 4. Currency & Number Formatting
-> "Định dạng cột B thành tiền tệ Việt Nam Đồng (VND) và tô màu đỏ các số âm."
-- The agent calls `excel_vnd_currency_format` and `excel_negative_red_format`.
+> "Format column B as Vietnamese Dong (VND) currency and display negative numbers in red."
+- The agent calls `excel_accounting_format` with `currencySymbol: "₫"` and `showNegativeInRed: true`.
 
 ---
 

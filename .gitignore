@@ -140,3 +140,6 @@ vite.config.ts.timestamp-*
 
 # Sensitive data files — never commit real workbooks at repo root
 /*.xlsx
+
+# macOS
+.DS_Store

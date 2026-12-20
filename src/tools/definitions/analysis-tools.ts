@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const ANALYSIS_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_get_column_stats',
-    description: 'Get column statistics',
+    description: 'Compute statistics for one column: count, sum, min/max, mean, median, standard deviation (read-only). For a plain sum or average use excel_financial_sum / excel_financial_average.',
     parameters: [
       {
         name: 'filename',
@@ -39,7 +39,7 @@ export const ANALYSIS_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_filter_data',
-    description: 'Filter data by conditions',
+    description: 'Query rows matching conditions (column/operator/value) and return them read-only. To add filter dropdown buttons use excel_add_filter; to extract rows into new sheets use excel_split_data_to_worksheets.',
     parameters: [
       {
         name: 'filename',
@@ -106,7 +106,7 @@ export const ANALYSIS_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_group_aggregate',
-    description: 'Group and aggregate data',
+    description: 'Group rows by a column and aggregate (count/sum/avg/max/min) — a read-only summary. For a full pivot table written to a sheet use excel_create_pivot_table.',
     parameters: [
       {
         name: 'filename',
@@ -161,7 +161,7 @@ export const ANALYSIS_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_profile_data',
-    description: 'Profile data range',
+    description: 'Profile a data range: per-column types, fill rates, distinct counts, and quality metrics (read-only). For single-column statistics use excel_get_column_stats.',
     parameters: [
       {
         name: 'filename',
@@ -198,7 +198,7 @@ export const ANALYSIS_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_search',
-    description: 'Advanced search',
+    description: 'Find cells by text across a worksheet (exact/contains/prefix/suffix/regex) and return their addresses — read-only. To modify the matches use excel_find_replace.',
     parameters: [
       {
         name: 'filename',
@@ -247,7 +247,7 @@ export const ANALYSIS_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_compare_ranges',
-    description: 'Compare two ranges',
+    description: 'Compare two ranges cell-by-cell (values, formulas, or formats) and report the differences (read-only).',
     parameters: [
       {
         name: 'filename',

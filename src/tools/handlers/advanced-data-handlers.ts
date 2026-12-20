@@ -808,4 +808,52 @@ export class AdvancedDataHandlers extends BaseHandler {
       targetWorksheet, targetCell, rowFields, columnFields, valueFields
     );
   }
+
+  // ====================================================================
+  // TDQS consolidation: unified duplicate management + lookup formulas
+  // ====================================================================
+
+  /** Merge of find/count/highlight/info/unique/remove duplicate tools (action param). */
+  async handleManageDuplicates(args: Record<string, unknown>): Promise<OperationResult> {
+    const action = this.getStringArg(args, 'action');
+    const filename = this.getStringArg(args, 'filename');
+    const worksheet = this.getStringArg(args, 'worksheet');
+
+    if (!action || !filename || !worksheet) {
+      return { success: false, error: 'Missing required parameters: action, filename, worksheet' };
+    }
+
+    // Normalize the two accepted column parameter spellings.
+    const column = this.getStringArg(args, 'column') ?? this.getStringArg(args, 'columnLetter');
+    const normalized = { ...args, column, columnLetter: column };
+
+    switch (action) {
+      case 'find':
+        return this.handleFindDuplicates(normalized);
+      case 'count':
+        return this.handleCountUniqueValues(normalized);
+      case 'highlight':
+        return this.handleHighlightDuplicates(normalized);
+      case 'info':
+        return this.handleGetDuplicateInfo(normalized);
+      case 'unique':
+        return this.handleGetUniqueValues(normalized);
+      case 'remove':
+        return this.handleRemoveDuplicates(normalized);
+      default:
+        return { success: false, error: `Unsupported duplicate action: ${action}` };
+    }
+  }
+
+  /** Merge of the VLOOKUP and INDEX/MATCH formula writers (lookupType param). */
+  async handleApplyLookup(args: Record<string, unknown>): Promise<OperationResult> {
+    const lookupType = this.getStringArg(args, 'lookupType');
+    if (lookupType === 'vlookup') {
+      return this.handleVlookup(args);
+    }
+    if (lookupType === 'indexMatch') {
+      return this.handleIndexMatch(args);
+    }
+    return { success: false, error: 'Missing or invalid parameter: lookupType (vlookup or indexMatch)' };
+  }
 }

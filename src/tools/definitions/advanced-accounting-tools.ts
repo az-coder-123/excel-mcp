@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_calculate_npv',
-    description: 'Calculate NPV for cash flows',
+    description: 'Calculate the Net Present Value of a cash-flow range at a discount rate (decimal) and write the result into the sheet. For irregular-date cash flows use excel_calculate_xirr.',
     parameters: [
       {
         name: 'filename',
@@ -39,7 +39,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_calculate_irr',
-    description: 'Calculate IRR for cash flows',
+    description: 'Calculate the Internal Rate of Return for a regular cash-flow range (optional guess) and write the result into the sheet. For irregular-date cash flows use excel_calculate_xirr.',
     parameters: [
       {
         name: 'filename',
@@ -70,7 +70,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_calculate_financial_ratio',
-    description: 'Calculate financial ratios',
+    description: 'Compute one financial ratio (current, quick, debt-to-equity, return-on-equity, profit-margin) from numerator and denominator ranges and write it into the sheet.',
     parameters: [
       {
         name: 'filename',
@@ -108,7 +108,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_create_amortization_schedule',
-    description: 'Create loan amortization schedule',
+    description: 'Write a full loan amortization schedule (period, payment, interest, principal, remaining balance) starting at a cell, from principal, annual rate, and number of months.',
     parameters: [
       {
         name: 'filename',
@@ -151,7 +151,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_create_aging_report',
-    description: 'Create aging report',
+    description: 'Write an accounts-receivable aging report (0-30/31-60/61-90/90+ day buckets) from invoice date and amount columns, as of a given date.',
     parameters: [
       {
         name: 'filename',
@@ -194,7 +194,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_calculate_tax',
-    description: 'Calculate tax amounts',
+    description: 'Write tax amounts for an amount range at a flat rate — e.g. VAT 10% (taxRate: 10) — into an output range. For bracketed income tax use excel_calculate_progressive_tax.',
     parameters: [
       {
         name: 'filename',
@@ -231,7 +231,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_convert_currency',
-    description: 'Convert currency amounts',
+    description: 'Convert an amount range at a given exchange rate and write the converted values into an output range. For currency display formatting (symbols, separators) use excel_accounting_format.',
     parameters: [
       {
         name: 'filename',
@@ -268,7 +268,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_calculate_depreciation',
-    description: 'Calculate asset depreciation (SL, DDB, SYD)',
+    description: 'Write an asset depreciation schedule — straight-line, double-declining, or sum-of-years-digits — from cost, salvage value, and useful life in years.',
     parameters: [
       {
         name: 'filename',
@@ -318,7 +318,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_calculate_progressive_tax',
-    description: 'Calculate progressive (graduated) tax',
+    description: 'Write graduated (bracketed) tax amounts for an income range using [{threshold, rate}] brackets. For a flat rate (e.g. VAT) use excel_calculate_tax.',
     parameters: [
       {
         name: 'filename',
@@ -371,7 +371,7 @@ export const ADVANCED_ACCOUNTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_calculate_xirr',
-    description: 'Calculate XIRR for irregular cash flows',
+    description: 'Calculate the XIRR for cash flows with irregular dates (date range + values range) and write the result into the sheet. For regular-period cash flows use excel_calculate_irr.',
     parameters: [
       {
         name: 'filename',

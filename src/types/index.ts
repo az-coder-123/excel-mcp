@@ -74,6 +74,9 @@ export interface ToolDefinition {
   requiredPermissions: Permission[];
 }
 
+// Tool exposure profiles (Glama TDQS: tool-count control)
+export type ToolProfile = 'minimal' | 'standard' | 'full';
+
 // Configuration types
 export interface ServerConfig {
   name: string;
@@ -82,6 +85,7 @@ export interface ServerConfig {
   logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
   maxConcurrentOperations: number;
   operationTimeout: number;
+  toolProfile?: ToolProfile;
 }
 
 // Log types

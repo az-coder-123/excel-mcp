@@ -170,7 +170,7 @@ export class ExcelFormulaAnalyzer {
   }
 
   /**
-   * Explain a formula in Vietnamese
+   * Explain a formula in plain language
    */
   public async explainFormula(
     filename: string,
@@ -435,109 +435,109 @@ export class ExcelFormulaAnalyzer {
 
   private generateDescription(info: FormulaInfo): string {
     if (info.functions.length === 0) {
-      return `Công thức này tính toán giá trị từ các tham chiếu: ${info.cellReferences.join(', ')}`;
+      return `This formula computes a value from the referenced cells: ${info.cellReferences.join(', ')}`;
     }
 
     const mainFunction = info.functions[0];
-    const description = this.getFunctionVietnameseName(mainFunction);
-    
-    return `Công thức này sử dụng hàm ${mainFunction} để ${description}. Nó tham chiếu đến ${info.cellReferences.length} cell: ${info.cellReferences.join(', ')}`;
+    const description = this.getFunctionDescription(mainFunction);
+
+    return `This formula uses the ${mainFunction} function to ${description}. It references ${info.cellReferences.length} cell(s): ${info.cellReferences.join(', ')}`;
   }
 
   private generateSteps(info: FormulaInfo): string[] {
     const steps: string[] = [];
-    
-    steps.push(`1. Đọc giá trị từ các cell: ${info.cellReferences.join(', ')}`);
-    
+
+    steps.push(`1. Read the values from the cells: ${info.cellReferences.join(', ')}`);
+
     for (const func of info.functions) {
-      steps.push(`2. Thực hiện hàm ${func}`);
+      steps.push(`2. Apply the ${func} function`);
     }
-    
-    steps.push(`3. Tính toán và trả về kết quả`);
-    
+
+    steps.push('3. Compute and return the result');
+
     return steps;
   }
 
   private getFunctionDescriptions(functions: string[]): Array<{ name: string; description: string }> {
     return functions.map(func => ({
       name: func,
-      description: this.getFunctionVietnameseName(func),
+      description: this.getFunctionDescription(func),
     }));
   }
 
-  private getFunctionVietnameseName(func: string): string {
+  private getFunctionDescription(func: string): string {
     const functionMap: Record<string, string> = {
-      SUM: 'tính tổng các giá trị',
-      AVERAGE: 'tính giá trị trung bình',
-      COUNT: 'đếm số lượng giá trị',
-      MAX: 'tìm giá trị lớn nhất',
-      MIN: 'tìm giá trị nhỏ nhất',
-      IF: 'kiểm tra điều kiện và trả về giá trị khác nhau',
-      VLOOKUP: 'tìm kiếm giá trị trong bảng và trả về kết quả',
-      HLOOKUP: 'tìm kiếm theo hàng ngang',
-      INDEX: 'trả về giá trị tại vị trí cụ thể',
-      MATCH: 'tìm vị trí của giá trị trong danh sách',
-      CONCATENATE: 'nối các chuỗi lại với nhau',
-      LEFT: 'trích xuất các ký tự bên trái',
-      RIGHT: 'trích xuất các ký tự bên phải',
-      MID: 'trích xuất các ký tự ở giữa',
-      TRIM: 'xóa khoảng trắng thừa',
-      UPPER: 'chuyển thành chữ hoa',
-      LOWER: 'chuyển thành chữ thường',
-      PROPER: 'viết hoa chữ cái đầu tiên',
-      NOW: 'lấy ngày và giờ hiện tại',
-      TODAY: 'lấy ngày hiện tại',
-      DATE: 'tạo ngày từ các tham số',
-      TIME: 'tạo thời gian từ các tham số',
-      ROUND: 'làm tròn số',
-      ROUNDUP: 'làm tròn lên',
-      ROUNDDOWN: 'làm tròn xuống',
-      INT: 'lấy phần nguyên',
-      ABS: 'lấy giá trị tuyệt đối',
-      POWER: 'tính lũy thừa',
-      SQRT: 'tính căn bậc hai',
-      AND: 'kiểm tra tất cả điều kiện đều đúng',
-      OR: 'kiểm tra ít nhất một điều kiện đúng',
-      NOT: 'đảo ngược kết quả logic',
-      COUNTIF: 'đếm ô thỏa mãn điều kiện',
-      SUMIF: 'tính tổng ô thỏa mãn điều kiện',
-      AVERAGEIF: 'tính trung bình ô thỏa mãn điều kiện',
-      COUNTA: 'đếm ô không rỗng',
-      COUNTBLANK: 'đếm ô rỗng',
-      OFFSET: 'trả về tham chiếu bị dịch chuyển',
-      INDIRECT: 'trả về tham chiếu từ chuỗi văn bản',
-      PMT: 'tính toán thanh toán khoản vay',
-      NPV: 'tính giá trị hiện tại ròng',
-      IRR: 'tính tỷ suất hoàn vốn nội bộ',
+      SUM: 'add up the values',
+      AVERAGE: 'compute the average of the values',
+      COUNT: 'count the numeric values',
+      MAX: 'find the largest value',
+      MIN: 'find the smallest value',
+      IF: 'test a condition and return different values',
+      VLOOKUP: 'search for a value in a table and return the match',
+      HLOOKUP: 'search horizontally across a row',
+      INDEX: 'return the value at a specific position',
+      MATCH: 'find the position of a value in a list',
+      CONCATENATE: 'join text strings together',
+      LEFT: 'extract the leftmost characters',
+      RIGHT: 'extract the rightmost characters',
+      MID: 'extract characters from the middle',
+      TRIM: 'remove extra whitespace',
+      UPPER: 'convert text to uppercase',
+      LOWER: 'convert text to lowercase',
+      PROPER: 'capitalize the first letter of each word',
+      NOW: 'return the current date and time',
+      TODAY: 'return the current date',
+      DATE: 'create a date from year/month/day values',
+      TIME: 'create a time from hour/minute/second values',
+      ROUND: 'round a number',
+      ROUNDUP: 'round a number up',
+      ROUNDDOWN: 'round a number down',
+      INT: 'return the integer part',
+      ABS: 'return the absolute value',
+      POWER: 'raise a number to a power',
+      SQRT: 'compute the square root',
+      AND: 'check that all conditions are true',
+      OR: 'check that at least one condition is true',
+      NOT: 'invert a logical result',
+      COUNTIF: 'count cells matching a condition',
+      SUMIF: 'sum cells matching a condition',
+      AVERAGEIF: 'average cells matching a condition',
+      COUNTA: 'count non-empty cells',
+      COUNTBLANK: 'count empty cells',
+      OFFSET: 'return a shifted reference',
+      INDIRECT: 'return a reference from a text string',
+      PMT: 'calculate a loan payment',
+      NPV: 'compute the net present value',
+      IRR: 'compute the internal rate of return',
     };
 
-    return functionMap[func] || `thực hiện hàm ${func}`;
+    return functionMap[func] || `apply the ${func} function`;
   }
 
   private inferOutputType(info: FormulaInfo): string {
     const functions = info.functions;
     
     if (functions.includes('SUM') || functions.includes('AVERAGE') || functions.includes('MAX') || functions.includes('MIN')) {
-      return 'Số (Number)';
+      return 'Number';
     }
     
     if (functions.includes('COUNT') || functions.includes('COUNTIF') || functions.includes('COUNTA')) {
-      return 'Số nguyên (Integer)';
+      return 'Integer';
     }
     
     if (functions.includes('CONCATENATE') || functions.includes('LEFT') || functions.includes('RIGHT') || functions.includes('MID')) {
-      return 'Chuỗi (Text)';
+      return 'Text';
     }
     
     if (functions.includes('IF') || functions.includes('AND') || functions.includes('OR')) {
-      return 'Logic (Boolean)';
+      return 'Boolean';
     }
     
     if (functions.includes('DATE') || functions.includes('NOW') || functions.includes('TODAY')) {
-      return 'Ngày (Date)';
+      return 'Date';
     }
     
-    return 'Giá trị (Value)';
+    return 'Value';
   }
 
   private generateSuggestions(info: FormulaInfo): string[] {
@@ -545,27 +545,27 @@ export class ExcelFormulaAnalyzer {
 
     // Check for complexity
     if (info.complexity.depth > 5) {
-      suggestions.push('Công thức phức tạp - cân nhắc chia thành các cell trung gian');
+      suggestions.push('Complex formula - consider splitting it into intermediate cells');
     }
 
     // Check for many references
     if (info.complexity.referenceCount > 10) {
-      suggestions.push('Nhiều tham chiếu - cân nhắc dùng named ranges hoặc table');
+      suggestions.push('Many references - consider using named ranges or a table');
     }
 
     // Check for nested IFs
     const ifCount = info.functions.filter(f => f === 'IF').length;
     if (ifCount > 3) {
-      suggestions.push('Nhiều hàm IF lồng nhau - cân nhắc dùng IFS hoặc VLOOKUP');
+      suggestions.push('Many nested IF statements - consider using IFS or VLOOKUP');
     }
 
     // Check for VLOOKUP optimization
     if (info.functions.includes('VLOOKUP')) {
-      suggestions.push('VLOOKUP có thể chậm - cân nhắc dùng INDEX-MATCH thay thế');
+      suggestions.push('VLOOKUP can be slow - consider using INDEX-MATCH instead');
     }
 
     if (suggestions.length === 0) {
-      suggestions.push('Công thức nhìn tốt, không có vấn đề rõ ràng');
+      suggestions.push('Formula looks good - no obvious issues detected');
     }
 
     return suggestions;

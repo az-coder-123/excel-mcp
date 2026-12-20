@@ -816,7 +816,9 @@ Traces which cells use this cell's value - shows impact of changing this cell.
 
 ### excel_explain_formula
 
-Explains a formula in Vietnamese with step-by-step breakdown and optimization suggestions.
+> **Consolidated:** now part of `excel_analyze_formula` (`includeExplanation: true` by default). The legacy name still executes as an alias but is no longer advertised.
+
+Explains a formula in plain language with step-by-step breakdown and optimization suggestions.
 
 **Parameters**:
 
@@ -844,30 +846,29 @@ Explains a formula in Vietnamese with step-by-step breakdown and optimization su
 {
   "cell": "B10",
   "formula": "=SUM(B1:B9)",
-  "description": "Tính tổng các giá trị từ ô B1 đến B9",
+  "description": "This formula uses the SUM function to add up the values. It references 1 cell(s): B1:B9",
   "steps": [
-    "Bước 1: Xác định vùng dữ liệu B1:B9",
-    "Bước 2: Cộng tất cả các giá trị trong vùng này",
-    "Bước 3: Kết quả lưu ở ô B10"
+    "1. Read the values from the cells: B1:B9",
+    "2. Apply the SUM function",
+    "3. Compute and return the result"
   ],
   "functions": [
     {
       "name": "SUM",
-      "description": "Hàm SUM tính tổng các số",
+      "description": "add up the values",
       "arguments": ["B1:B9"]
     }
   ],
   "inputParameters": ["B1:B9"],
-  "outputType": "number",
+  "outputType": "Number",
   "suggestions": [
-    "Có thể dùng named range 'Revenues' thay vì B1:B9",
-    "Xem xét sử dụng SUMIF nếu có điều kiện lọc"
+    "Formula looks good - no obvious issues detected"
   ]
 }
 ```
 
 **Explanation Components**:
-- `description`: Formula purpose in Vietnamese
+- `description`: Formula purpose in plain language
 - `steps`: Step-by-step execution
 - `functions`: Functions used with descriptions
 - `inputParameters`: Input ranges/cells
@@ -1035,7 +1036,7 @@ The `excel_filter_data` tool is one of the most powerful tools in the Excel MCP 
 
 #### Example 1: Filter by Exact Match (Single Condition)
 
-Find all "Quản lý khu vực" (Area Managers) in an employee list:
+Find all "Area Manager" records in an employee list:
 
 ```javascript
 // First, open the workbook
@@ -1050,12 +1051,12 @@ const result = await excel_filter_data({
   startCell: "A1",
   endCell: "N215",
   filters: [
-    { column: "I", operator: "equals", value: "Quản lý khu vực" }
+    { column: "I", operator: "equals", value: "Area Manager" }
   ],
   hasHeader: true
 });
 
-// Result: Array of rows where column I equals "Quản lý khu vực"
+// Result: Array of rows where column I equals "Area Manager"
 // Returns header row + all matching data rows
 
 // Don't forget to close the workbook
@@ -1360,7 +1361,7 @@ const allData = await excel_read_range({
 
 // Then manually filter through all 215 rows
 const areaManagers = allData.filter(row => 
-  row.some(cell => cell.value === "Quản lý khu vực")
+  row.some(cell => cell.value === "Area Manager")
 );
 ```
 
@@ -1374,7 +1375,7 @@ const areaManagers = await excel_filter_data({
   startCell: "A1",
   endCell: "N215",
   filters: [
-    { column: "I", operator: "equals", value: "Quản lý khu vực" }
+    { column: "I", operator: "equals", value: "Area Manager" }
   ],
   hasHeader: true
 });

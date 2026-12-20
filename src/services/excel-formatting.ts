@@ -229,6 +229,46 @@ export class ExcelFormatting {
     }
   }
 
+  /** List conditional formatting rules on a worksheet (range + rule types). */
+  public async listConditionalFormats(
+    filename: string,
+    worksheetName: string
+  ): Promise<OperationResult<{ total: number; rules: Array<{ ref: string; types: string[] }> }>> {
+    try {
+      const validation = this.permissionChecker.hasPermission('read');
+      if (!validation.success) {
+        return { success: false, error: validation.error };
+      }
+      const workbook = this.activeWorkbooks.get(filename);
+      if (!workbook) {
+        return { success: false, error: `Workbook "${filename}" not opened` };
+      }
+      const worksheet = workbook.getWorksheet(worksheetName);
+      if (!worksheet) {
+        return { success: false, error: `Worksheet "${worksheetName}" not found` };
+      }
+
+      const store = worksheet as unknown as {
+        conditionalFormattings: Array<{ ref: string; rules?: Array<{ type?: string }> }>;
+      };
+      if (!Array.isArray(store.conditionalFormattings)) {
+        return { success: true, data: { total: 0, rules: [] } };
+      }
+
+      const rules = store.conditionalFormattings.map((cf) => ({
+        ref: cf.ref,
+        types: Array.isArray(cf.rules)
+          ? cf.rules.map((rule) => String(rule?.type ?? 'unknown'))
+          : [],
+      }));
+
+      return { success: true, data: { total: rules.length, rules } };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      return { success: false, error: message };
+    }
+  }
+
   private async addVisualCf(
     filename: string,
     worksheetName: string,
@@ -1382,6 +1422,41 @@ export class ExcelFormatting {
       }
 
       cell.dataValidation = validationRule;
+
+      return { success: true };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      return { success: false, error: message };
+    }
+  }
+
+  /**
+   * Remove data validation from a cell
+   */
+  public async removeDataValidation(
+    filename: string,
+    worksheetName: string,
+    cellAddress: string
+  ): Promise<OperationResult<void>> {
+    try {
+      const validation = this.permissionChecker.hasPermission('write');
+      if (!validation.success) {
+        return { success: false, error: validation.error };
+      }
+
+      const workbook = this.activeWorkbooks.get(filename);
+      if (!workbook) {
+        return { success: false, error: `Workbook "${filename}" not opened` };
+      }
+
+      const worksheet = workbook.getWorksheet(worksheetName);
+      if (!worksheet) {
+        return { success: false, error: `Worksheet "${worksheetName}" not found` };
+      }
+
+      // ExcelJS removes the rule when assigned null (its public type is non-nullable).
+      const cell = worksheet.getCell(cellAddress);
+      (cell as unknown as { dataValidation: null }).dataValidation = null;
 
       return { success: true };
     } catch (error) {

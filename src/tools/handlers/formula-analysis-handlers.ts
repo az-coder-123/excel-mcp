@@ -45,12 +45,13 @@ export class FormulaAnalysisHandlers {
   }
 
   /**
-   * Analyze a specific formula
+   * Analyze a specific formula (structure + optional plain-language explanation)
    */
   public async handleAnalyzeFormula(args: {
     filename: string;
     worksheet: string;
     cellAddress: string;
+    includeExplanation?: boolean;
   }): Promise<OperationResult<any>> {
     try {
       const info = await this.formulaAnalyzer.analyzeFormula(
@@ -58,6 +59,25 @@ export class FormulaAnalysisHandlers {
         args.worksheet,
         args.cellAddress
       );
+
+      const includeExplanation = args.includeExplanation !== false;
+      let explanation: Record<string, unknown> | undefined;
+      if (includeExplanation) {
+        try {
+          const exp = await this.formulaAnalyzer.explainFormula(
+            args.filename,
+            args.worksheet,
+            args.cellAddress
+          );
+          explanation = {
+            description: exp.description,
+            steps: exp.steps,
+            suggestions: exp.suggestions,
+          };
+        } catch {
+          explanation = undefined; // analysis still valuable without the walkthrough
+        }
+      }
 
       return {
         success: true,
@@ -69,6 +89,7 @@ export class FormulaAnalysisHandlers {
           namedRanges: info.namedRanges,
           complexity: info.complexity,
           error: info.error,
+          explanation,
         },
       };
     } catch (error) {
@@ -215,7 +236,7 @@ export class FormulaAnalysisHandlers {
   }
 
   /**
-   * Explain a formula in Vietnamese
+   * Explain a formula in plain language
    */
   public async handleExplainFormula(args: {
     filename: string;
@@ -253,7 +274,7 @@ export class FormulaAnalysisHandlers {
   }
 
   /**
-   * Audit all formulas in worksheet
+   * Audit all formulas in worksheet (includes a circular-reference scan)
    */
   public async handleAuditFormulas(args: {
     filename: string;
@@ -265,9 +286,82 @@ export class FormulaAnalysisHandlers {
         args.worksheet
       );
 
+      // Fold the circular-reference scan into the audit result.
+      const circular = await this.handleCheckCircular(args);
+      const circularData = circular.success
+        ? (circular.data as {
+            hasCircularReferences: boolean;
+            circularCells: Array<{ cell: string; chain: string[] }>;
+            totalChecked: number;
+            circularCount: number;
+          })
+        : {
+            hasCircularReferences: false,
+            circularCells: [],
+            totalChecked: 0,
+            circularCount: 0,
+          };
+
       return {
         success: true,
-        data: audit,
+        data: { ...audit, ...circularData },
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      return { success: false, error: message };
+    }
+  }
+
+  /**
+   * Trace formula references (merged get_dependencies + trace_precedents + trace_dependents)
+   */
+  public async handleTraceReferences(args: {
+    filename: string;
+    worksheet: string;
+    cellAddress: string;
+    direction?: string;
+  }): Promise<OperationResult<any>> {
+    try {
+      const deps = await this.formulaAnalyzer.getDependencies(
+        args.filename,
+        args.worksheet,
+        args.cellAddress
+      );
+      const direction = args.direction ?? 'both';
+
+      if (direction === 'precedents') {
+        return {
+          success: true,
+          data: {
+            cell: args.cellAddress,
+            formula: deps.formula,
+            precedents: deps.precedents,
+            count: deps.precedents.length,
+          },
+        };
+      }
+
+      if (direction === 'dependents') {
+        return {
+          success: true,
+          data: {
+            cell: args.cellAddress,
+            dependents: deps.dependents,
+            count: deps.dependents.length,
+          },
+        };
+      }
+
+      return {
+        success: true,
+        data: {
+          cell: deps.cell,
+          formula: deps.formula,
+          precedents: deps.precedents,
+          dependents: deps.dependents,
+          isCircular: deps.isCircular,
+          circularChain: deps.circularChain,
+        },
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';

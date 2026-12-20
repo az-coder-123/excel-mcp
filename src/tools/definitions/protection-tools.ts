@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const PROTECTION_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_protect_worksheet',
-    description: 'Protect worksheet',
+    description: 'Protect a worksheet against edits, optionally with a password and selection allowances. Unlock editable cells first with excel_protect_cells.',
     parameters: [
       {
         name: 'filename',
@@ -45,7 +45,7 @@ export const PROTECTION_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_unprotect_worksheet',
-    description: 'Unprotect worksheet',
+    description: 'Remove worksheet protection — counterpart of excel_protect_worksheet.',
     parameters: [
       {
         name: 'filename',
@@ -70,7 +70,7 @@ export const PROTECTION_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_protect_cells',
-    description: 'Lock/unlock cells',
+    description: 'Set the locked/unlocked flag on a cell range — locked cells become read-only once the sheet is protected.',
     parameters: [
       {
         name: 'filename',
@@ -107,7 +107,7 @@ export const PROTECTION_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_protect_workbook',
-    description: 'Protect workbook',
+    description: 'Protect workbook structure (adding/deleting sheets) with a password. Note: not supported by the ExcelJS engine — returns an honest error.',
     parameters: [
       {
         name: 'filename',
@@ -126,7 +126,7 @@ export const PROTECTION_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_unprotect_workbook',
-    description: 'Unprotect workbook',
+    description: 'Remove workbook structure protection — counterpart of excel_protect_workbook.',
     parameters: [
       {
         name: 'filename',

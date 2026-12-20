@@ -117,38 +117,6 @@ export class AccountingHandlers {
     return result;
   };
 
-  vndCurrencyFormat: ToolHandler = async (args: Record<string, unknown>) => {
-    const result = await this.accountingService.applyVNDCurrencyFormat(
-      strArg(args, 'filename'),
-      strArg(args, 'worksheet'),
-      strArg(args, 'startCell'),
-      strArg(args, 'endCell'),
-      optNum(args, 'decimalPlaces')
-    );
-    return result;
-  };
-
-  negativeRedFormat: ToolHandler = async (args: Record<string, unknown>) => {
-    const result = await this.accountingService.applyNegativeRedFormat(
-      strArg(args, 'filename'),
-      strArg(args, 'worksheet'),
-      strArg(args, 'startCell'),
-      strArg(args, 'endCell'),
-      optNum(args, 'decimalPlaces')
-    );
-    return result;
-  };
-
-  showZerosInsteadOfEmpty: ToolHandler = async (args: Record<string, unknown>) => {
-    const result = await this.accountingService.showZerosInsteadOfEmpty(
-      strArg(args, 'filename'),
-      strArg(args, 'worksheet'),
-      strArg(args, 'startCell'),
-      strArg(args, 'endCell')
-    );
-    return result;
-  };
-
   // Financial Analysis
   periodComparison: ToolHandler = async (args: Record<string, unknown>) => {
     const result = await this.accountingService.calculatePeriodComparison(

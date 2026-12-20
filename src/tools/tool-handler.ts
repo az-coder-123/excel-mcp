@@ -26,6 +26,7 @@ import {
 } from './handlers/index.js';
 import { getToolDefinition } from './tool-definitions.js';
 import { validateToolArgs } from './input-validator.js';
+import { LEGACY_TOOL_ALIASES, RETIRED_TOOL_SUGGESTIONS } from './tool-profiles.js';
 
 export class ToolHandler {
   private permissionChecker: PermissionChecker;
@@ -74,17 +75,30 @@ export class ToolHandler {
    * Execute a tool call
    */
   public async executeTool(
-    toolName: string,
-    args: Record<string, unknown>
+    requestedToolName: string,
+    requestedArgs: Record<string, unknown>
   ): Promise<OperationResult> {
-    this.logger.info(`Executing tool: ${toolName}`, { args });
+    this.logger.info(`Executing tool: ${requestedToolName}`, { args: requestedArgs });
+
+    // Resolve legacy (consolidated) tool names to their canonical targets
+    let toolName = requestedToolName;
+    let args = requestedArgs;
+    const alias = LEGACY_TOOL_ALIASES[toolName];
+    if (alias) {
+      toolName = alias.target;
+      args = { ...args, ...(alias.args ?? {}) };
+      this.logger.debug(`Resolved legacy tool ${requestedToolName} → ${toolName}`);
+    }
 
     // Validate tool exists
     const toolDef = getToolDefinition(toolName);
     if (!toolDef) {
+      const suggestion = RETIRED_TOOL_SUGGESTIONS[requestedToolName];
       return {
         success: false,
-        error: `Unknown tool: ${toolName}`,
+        error: suggestion
+          ? `Unknown tool: ${requestedToolName}. ${suggestion}`
+          : `Unknown tool: ${toolName}`,
       };
     }
 
@@ -141,7 +155,7 @@ export class ToolHandler {
           return await this.cellHandlers.handleGetNamedRanges(args);
         case 'excel_add_named_range':
           return await this.cellHandlers.handleAddNamedRange(args);
-        case 'excel_calculate_formula':
+        case 'excel_recalculate_formulas':
           return await this.cellHandlers.handleCalculateFormula(args);
 
         // Worksheet operations
@@ -175,10 +189,8 @@ export class ToolHandler {
           return await this.worksheetHandlers.handleRemoveFilter(args);
 
         // Formatting operations
-        case 'excel_set_cell_format':
-          return await this.formattingHandlers.handleSetCellFormat(args);
-        case 'excel_set_range_format':
-          return await this.formattingHandlers.handleSetRangeFormat(args);
+        case 'excel_format_cells':
+          return await this.formattingHandlers.handleFormatCells(args);
         case 'excel_auto_fit_columns':
           return await this.formattingHandlers.handleAutoFitColumns(args);
         case 'excel_set_column_width':
@@ -193,34 +205,14 @@ export class ToolHandler {
           return await this.formattingHandlers.handleAddHeaderFooter(args);
         case 'excel_set_font_style':
           return await this.formattingHandlers.handleSetFontStyle(args);
-        case 'excel_set_font_name_size':
-          return await this.formattingHandlers.handleSetFontNameSize(args);
         case 'excel_set_alignment':
           return await this.formattingHandlers.handleSetAlignment(args);
-        case 'excel_center_text':
-          return await this.formattingHandlers.handleCenterText(args);
         case 'excel_set_border':
           return await this.formattingHandlers.handleSetBorder(args);
-        case 'excel_apply_all_borders':
-          return await this.formattingHandlers.handleApplyAllBorders(args);
-        case 'excel_apply_outline_border':
-          return await this.formattingHandlers.handleApplyOutlineBorder(args);
-        case 'excel_set_background_color':
-          return await this.formattingHandlers.handleSetBackgroundColor(args);
-        case 'excel_set_font_color':
-          return await this.formattingHandlers.handleSetFontColor(args);
+        case 'excel_set_fill':
+          return await this.formattingHandlers.handleSetFill(args);
         case 'excel_set_number_format':
           return await this.formattingHandlers.handleSetNumberFormat(args);
-        case 'excel_apply_header_style':
-          return await this.formattingHandlers.handleApplyHeaderStyle(args);
-        case 'excel_apply_title_style':
-          return await this.formattingHandlers.handleApplyTitleStyle(args);
-        case 'excel_apply_currency_format':
-          return await this.formattingHandlers.handleApplyCurrencyFormat(args);
-        case 'excel_apply_percentage_format':
-          return await this.formattingHandlers.handleApplyPercentageFormat(args);
-        case 'excel_apply_date_format':
-          return await this.formattingHandlers.handleApplyDateFormat(args);
         case 'excel_apply_table_style':
           return await this.formattingHandlers.handleApplyTableStyle(args);
         case 'excel_set_rich_text':
@@ -241,20 +233,16 @@ export class ToolHandler {
           return await this.commentDataHandlers.handleAddHyperlink(args);
         case 'excel_add_data_validation':
           return await this.commentDataHandlers.handleAddDataValidation(args);
+        case 'excel_remove_data_validation':
+          return await this.commentDataHandlers.handleRemoveDataValidation(args);
 
         // Advanced data operations
-        case 'excel_find_duplicates':
-          return await this.advancedDataHandlers.handleFindDuplicates(args);
-        case 'excel_count_unique_values':
-          return await this.advancedDataHandlers.handleCountUniqueValues(args);
-        case 'excel_highlight_duplicates':
-          return await this.advancedDataHandlers.handleHighlightDuplicates(args);
-        case 'excel_get_duplicate_info':
-          return await this.advancedDataHandlers.handleGetDuplicateInfo(args);
+        case 'excel_manage_duplicates':
+          return await this.advancedDataHandlers.handleManageDuplicates(args);
+        case 'excel_apply_lookup':
+          return await this.advancedDataHandlers.handleApplyLookup(args);
         case 'excel_split_data_to_worksheets':
           return await this.advancedDataHandlers.handleSplitDataToWorksheets(args);
-        case 'excel_get_unique_values':
-          return await this.advancedDataHandlers.handleGetUniqueValues(args);
 
         // Analysis operations
         case 'excel_get_column_stats':
@@ -327,12 +315,6 @@ export class ToolHandler {
           return await this.accountingHandlers.yearToDate(args);
         case 'excel_accounting_format':
           return await this.accountingHandlers.accountingFormat(args);
-        case 'excel_vnd_currency_format':
-          return await this.accountingHandlers.vndCurrencyFormat(args);
-        case 'excel_negative_red_format':
-          return await this.accountingHandlers.negativeRedFormat(args);
-        case 'excel_show_zeros_instead_of_empty':
-          return await this.accountingHandlers.showZerosInsteadOfEmpty(args);
         case 'excel_period_comparison':
           return await this.accountingHandlers.periodComparison(args);
         case 'excel_variance_analysis':
@@ -371,36 +353,16 @@ export class ToolHandler {
           );
         case 'excel_analyze_formula':
           return await this.formulaAnalysisHandlers.handleAnalyzeFormula(
-            args as { filename: string; worksheet: string; cellAddress: string }
+            args as { filename: string; worksheet: string; cellAddress: string; includeExplanation?: boolean }
           );
-        case 'excel_get_dependencies':
-          return await this.formulaAnalysisHandlers.handleGetDependencies(
-            args as { filename: string; worksheet: string; cellAddress: string }
-          );
-        case 'excel_trace_precedents':
-          return await this.formulaAnalysisHandlers.handleTracePrecedents(
-            args as { filename: string; worksheet: string; cellAddress: string }
-          );
-        case 'excel_trace_dependents':
-          return await this.formulaAnalysisHandlers.handleTraceDependents(
-            args as { filename: string; worksheet: string; cellAddress: string }
-          );
-        case 'excel_explain_formula':
-          return await this.formulaAnalysisHandlers.handleExplainFormula(
-            args as { filename: string; worksheet: string; cellAddress: string }
+        case 'excel_trace_references':
+          return await this.formulaAnalysisHandlers.handleTraceReferences(
+            args as { filename: string; worksheet: string; cellAddress: string; direction?: string }
           );
         case 'excel_audit_formulas':
           return await this.formulaAnalysisHandlers.handleAuditFormulas(
             args as { filename: string; worksheet: string }
           );
-        case 'excel_check_circular_references':
-          return await this.formulaAnalysisHandlers.handleCheckCircular(
-            args as { filename: string; worksheet: string }
-          );
-
-        // Gradient fill (previously-undispatched)
-        case 'excel_set_gradient_fill':
-          return await this.formattingHandlers.handleSetGradientFill(args);
 
         // Chart operations (previously-undispatched)
         case 'excel_add_chart':
@@ -417,12 +379,8 @@ export class ToolHandler {
           return await this.conditionalFormattingHandlers.handleAddConditionalFormat(args);
         case 'excel_remove_conditional_format':
           return await this.conditionalFormattingHandlers.handleRemoveConditionalFormat(args);
-        case 'excel_add_data_bar':
-          return await this.conditionalFormattingHandlers.handleAddDataBar(args);
-        case 'excel_add_color_scale':
-          return await this.conditionalFormattingHandlers.handleAddColorScale(args);
-        case 'excel_add_icon_set':
-          return await this.conditionalFormattingHandlers.handleAddIconSet(args);
+        case 'excel_list_conditional_formats':
+          return await this.conditionalFormattingHandlers.handleListConditionalFormats(args);
 
         // Protection operations (previously-undispatched)
         case 'excel_protect_worksheet':
@@ -441,27 +399,15 @@ export class ToolHandler {
           return await this.advancedDataHandlers.handleImportCsv(args);
         case 'excel_export_csv':
           return await this.advancedDataHandlers.handleExportCsv(args);
-        case 'excel_remove_duplicates':
-          return await this.advancedDataHandlers.handleRemoveDuplicates(args);
         case 'excel_text_to_columns':
           return await this.advancedDataHandlers.handleTextToColumns(args);
         case 'excel_flash_fill':
           return await this.advancedDataHandlers.handleFlashFill(args);
-        case 'excel_vlookup':
-          return await this.advancedDataHandlers.handleVlookup(args);
-        case 'excel_index_match':
-          return await this.advancedDataHandlers.handleIndexMatch(args);
         case 'excel_create_pivot_table':
           return await this.advancedDataHandlers.handleCreatePivotTable(args);
 
-        // Circular reference check alias (previously-undispatched duplicate definition)
-        case 'excel_check_circular':
-          return await this.formulaAnalysisHandlers.handleCheckCircular(
-            args as { filename: string; worksheet: string }
-          );
-
         // System operations
-        case 'excel_health_check':
+        case 'excel_check_server_health':
           return await this.systemHandlers.healthCheck();
 
         default:

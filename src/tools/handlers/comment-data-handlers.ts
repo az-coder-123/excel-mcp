@@ -77,4 +77,16 @@ export class CommentDataHandlers extends BaseHandler {
       errorMessage
     );
   }
+
+  async handleRemoveDataValidation(args: Record<string, unknown>): Promise<OperationResult> {
+    const filename = this.getStringArg(args, 'filename');
+    const worksheet = this.getStringArg(args, 'worksheet');
+    const cellAddress = this.getStringArg(args, 'cellAddress');
+
+    if (!filename || !worksheet || !cellAddress) {
+      return { success: false, error: 'Missing required parameters' };
+    }
+
+    return this.excelService.removeDataValidation(filename, worksheet, cellAddress);
+  }
 }

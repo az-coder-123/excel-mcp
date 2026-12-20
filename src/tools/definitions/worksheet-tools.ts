@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const WORKSHEET_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_list_worksheets',
-    description: 'List all worksheets',
+    description: 'List all worksheets of an opened workbook with names, dimensions, and visibility. Call it before operating on a sheet if the names are unknown.',
     parameters: [
       {
         name: 'filename',
@@ -21,7 +21,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_add_worksheet',
-    description: 'Add new worksheet',
+    description: 'Add a new blank worksheet with the given name.',
     parameters: [
       {
         name: 'filename',
@@ -40,7 +40,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_delete_worksheet',
-    description: 'Delete worksheet',
+    description: 'Delete a worksheet and all its data (destructive).',
     parameters: [
       {
         name: 'filename',
@@ -59,7 +59,8 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_rename_worksheet',
-    description: 'Rename worksheet',
+    description:
+      'Rename an existing worksheet. Formulas and named ranges referencing the old name update automatically in Excel.',
     parameters: [
       {
         name: 'filename',
@@ -84,7 +85,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_copy_worksheet',
-    description: 'Copy worksheet',
+    description: 'Duplicate a worksheet (all data and formatting) under a new name in the same workbook. To export it as a separate file use excel_export_worksheet_to_new_file.',
     parameters: [
       {
         name: 'filename',
@@ -109,7 +110,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_insert_rows',
-    description: 'Insert rows',
+    description: 'Insert blank rows above a row, shifting existing rows down.',
     parameters: [
       {
         name: 'filename',
@@ -140,7 +141,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_insert_columns',
-    description: 'Insert columns',
+    description: 'Insert blank columns left of a column letter, shifting existing columns right.',
     parameters: [
       {
         name: 'filename',
@@ -171,7 +172,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_delete_rows',
-    description: 'Delete rows',
+    description: 'Delete rows and shift the rows below up (destructive).',
     parameters: [
       {
         name: 'filename',
@@ -202,7 +203,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_delete_columns',
-    description: 'Delete columns',
+    description: 'Delete columns and shift the columns to their right further left (destructive).',
     parameters: [
       {
         name: 'filename',
@@ -233,7 +234,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_merge_cells',
-    description: 'Merge cell range',
+    description: 'Merge a rectangular range into one cell (keeps the top-left value).',
     parameters: [
       {
         name: 'filename',
@@ -264,7 +265,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_unmerge_cells',
-    description: 'Unmerge cells',
+    description: 'Unmerge a previously merged range — counterpart of excel_merge_cells.',
     parameters: [
       {
         name: 'filename',
@@ -289,7 +290,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_add_table',
-    description: 'Create Excel table',
+    description: 'Create a real Excel table object over a range (adds filter buttons and structured references). For visual banding only use excel_apply_table_style.',
     parameters: [
       {
         name: 'filename',
@@ -332,7 +333,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_add_filter',
-    description: 'Add auto-filter',
+    description: 'Add auto-filter dropdown buttons to a range header. To query rows by conditions instead use excel_filter_data.',
     parameters: [
       {
         name: 'filename',
@@ -363,7 +364,7 @@ export const WORKSHEET_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_remove_filter',
-    description: 'Remove auto-filter',
+    description: 'Remove the auto-filter from a worksheet — counterpart of excel_add_filter.',
     parameters: [
       {
         name: 'filename',

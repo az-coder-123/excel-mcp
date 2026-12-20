@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const EXTENDED_FORMATTING_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_format_worksheet',
-    description: 'Format entire worksheet with professional styling in one operation',
+    description: 'Style an entire worksheet in one call: optional title cell, header row, data area (borders, alternating rows), column widths, and auto-fit — a fast path to a professional-looking report. For one targeted cell or range use excel_format_cells; for several unrelated ranges use excel_batch_format.',
     parameters: [
       {
         name: 'filename',
@@ -127,7 +127,7 @@ export const EXTENDED_FORMATTING_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_batch_format',
-    description: 'Apply multiple formatting operations in one call',
+    description: 'Apply several formatting operations to different ranges in one call — pass a JSON array of ops like [{"type":"borders","startCell":"A3","endCell":"F100"}] (types: titleStyle, headerStyle, borders, backgroundColor, fontColor, alignment, columnWidth, rowHeight, autoFit). For a single range use excel_format_cells; for a whole sheet use excel_format_worksheet.',
     parameters: [
       {
         name: 'filename',

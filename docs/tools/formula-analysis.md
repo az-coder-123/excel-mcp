@@ -108,7 +108,9 @@ Detects circular reference loops in worksheet formulas (where a cell depends on 
 
 ## `excel_explain_formula`
 
-Provides a human-readable explanation of an Excel formula in Vietnamese and English, breaking down each function component and referenced range.
+> **Consolidated:** this capability is now part of `excel_analyze_formula` (with `includeExplanation: true`, the default). The legacy name still executes as an alias but is no longer advertised.
+
+Provides a human-readable explanation of an Excel formula in plain language, breaking down each function component and referenced range.
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|

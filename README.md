@@ -30,16 +30,16 @@ npm run build
 cp .env.example .env
 ```
 
-### 📌 Đã cấu hình sẵn cho Cline
+### 📌 Pre-configured for Cline
 
-Server đã được cấu hình và kết nối sẵn với Cline! Xem [Hướng dẫn cài đặt chi tiết](docs/SETUP_GUIDE.md) để biết:
+The server is already configured and connected to Cline! See the [detailed setup guide](docs/SETUP_GUIDE.md) to learn:
 
-✅ **Trạng thái hiện tại**: Đã kết nối và hoạt động bình thường
-- Server đang chạy: `node dist/index.js`
-- Cấu hình Cline: `.cline/mcp_servers.json`
-- File cấu hình đã sẵn sàng sử dụng
+✅ **Current status**: Connected and working normally
+- Server running: `node dist/index.js`
+- Cline configuration: `.cline/mcp_servers.json`
+- Configuration file is ready to use
 
-**Xem ngay**: [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) để biết cách sử dụng
+**Read now**: [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for usage instructions
 
 ### Configuration
 
@@ -56,6 +56,23 @@ MCP_DENIED_PATHS=/etc/*,/sys/*,C:\Windows\*
 MCP_MAX_FILE_SIZE=52428800
 ```
 
+### Tool Profiles (context-size control)
+
+The server ships **103 tools**, but advertising all of them to an LLM wastes context and hurts tool selection. Choose how many are advertised via `MCP_TOOL_PROFILE`:
+
+| Profile | Advertised tools | Use when |
+|---------|-----------------|----------|
+| `minimal` | ~18 | Lean agents that only read/write/format/analyze |
+| `standard` *(default)* | ~70 | Broad coverage minus niche suites (protection, corporate finance, formula auditing) |
+| `full` | all 103 | You need the complete finance/protection/audit toolkits |
+
+```env
+# minimal | standard | full   (default: standard)
+MCP_TOOL_PROFILE=standard
+```
+
+> **Backward compatibility:** all 103 tools remain *executable* in every profile — the profile only controls what is advertised in `tools/list`. Legacy tool names (`excel_vlookup`, `excel_find_duplicates`, `excel_add_data_bar`, …) still execute via a built-in alias map, and retired tools return an error pointing at their replacement. See [docs/TOOL_PROFILES.md](docs/TOOL_PROFILES.md) for the consolidation map.
+
 ### VS Code Integration
 
 This server works seamlessly with MCP-compatible tools in VS Code. See the dedicated setup guides for detailed configuration instructions:
@@ -66,13 +83,13 @@ This server works seamlessly with MCP-compatible tools in VS Code. See the dedic
 
 ## Available Tools
 
-For detailed parameter references, see the [Tools Reference](docs/tools/README.md).
+For detailed parameter references, see the [Tools Reference](docs/tools/README.md). The tables below list the full registry (`full` profile); the default `standard` profile advertises the most-used subset — see [Tool Profiles](#tool-profiles-context-size-control).
 
 ### System
 
 | Tool | Description |
 |------|-------------|
-| `excel_health_check` | Check server health, dependencies, and configuration |
+| `excel_check_server_health` | Check server health, dependencies, and configuration |
 
 ### Workbook Operations
 
@@ -100,7 +117,7 @@ For detailed parameter references, see the [Tools Reference](docs/tools/README.m
 | `excel_delete_columns` | Delete columns from letter |
 | `excel_merge_cells` | Merge a cell range |
 | `excel_unmerge_cells` | Unmerge cells |
-| `excel_add_table` | Add styled Excel table |
+| `excel_add_table` | Add real Excel table (filters + structured refs) |
 | `excel_add_filter` | Add auto-filter to range |
 | `excel_remove_filter` | Remove auto-filter |
 
@@ -118,29 +135,20 @@ For detailed parameter references, see the [Tools Reference](docs/tools/README.m
 | `excel_sort_range` | Sort a range ascending/descending |
 | `excel_get_named_ranges` | List defined named ranges |
 | `excel_add_named_range` | Create a new named range |
+| `excel_recalculate_formulas` | Recalculate all formulas in the workbook |
 
 ### Formatting & Styles → [Detailed docs](docs/tools/README.md#2-formatting--layout)
 
 | Tool | Category | Docs |
 |------|----------|------|
-| `excel_set_font_style` | Font & Text | [→](docs/tools/font-and-text.md) |
-| `excel_set_font_name_size` | Font & Text | [→](docs/tools/font-and-text.md) |
+| `excel_format_cells` | Multi-attribute styling (font/fill/border/alignment/number format) | [→](docs/tools/style-presets.md) |
+| `excel_set_font_style` | Font, size, color, bold/italic/underline | [→](docs/tools/font-and-text.md) |
 | `excel_set_rich_text` | Font & Text | [→](docs/tools/font-and-text.md) |
-| `excel_set_alignment` | Alignment | [→](docs/tools/alignment.md) |
-| `excel_center_text` | Alignment | [→](docs/tools/alignment.md) |
-| `excel_set_border` | Borders | [→](docs/tools/borders.md) |
-| `excel_apply_all_borders` | Borders | [→](docs/tools/borders.md) |
-| `excel_apply_outline_border` | Borders | [→](docs/tools/borders.md) |
-| `excel_set_background_color` | Colors | [→](docs/tools/colors.md) |
-| `excel_set_font_color` | Colors | [→](docs/tools/colors.md) |
-| `excel_set_gradient_fill` | Colors | [→](docs/tools/colors.md) |
-| `excel_set_number_format` | Number Formats | [→](docs/tools/number-formats.md) |
-| `excel_apply_currency_format` | Number Formats | [→](docs/tools/number-formats.md) |
-| `excel_apply_percentage_format` | Number Formats | [→](docs/tools/number-formats.md) |
-| `excel_apply_date_format` | Number Formats | [→](docs/tools/number-formats.md) |
-| `excel_apply_header_style` | Style Presets | [→](docs/tools/style-presets.md) |
-| `excel_apply_title_style` | Style Presets | [→](docs/tools/style-presets.md) |
-| `excel_apply_table_style` | Style Presets | [→](docs/tools/style-presets.md) |
+| `excel_set_alignment` | Alignment (incl. centering) | [→](docs/tools/alignment.md) |
+| `excel_set_border` | Borders — preset: all / outline / custom | [→](docs/tools/borders.md) |
+| `excel_set_fill` | Solid or gradient fill | [→](docs/tools/colors.md) |
+| `excel_set_number_format` | Number formats — presets or custom codes | [→](docs/tools/number-formats.md) |
+| `excel_apply_table_style` | Style Presets (header + banded rows) | [→](docs/tools/style-presets.md) |
 | `excel_auto_fit_columns` | Layout & Dimensions | [→](docs/tools/layout-and-validation.md) |
 | `excel_set_column_width` | Layout & Dimensions | [→](docs/tools/layout-and-validation.md) |
 | `excel_set_row_height` | Layout & Dimensions | [→](docs/tools/layout-and-validation.md) |
@@ -151,8 +159,9 @@ For detailed parameter references, see the [Tools Reference](docs/tools/README.m
 | `excel_remove_comment` | Notes & Links | [→](docs/tools/layout-and-validation.md) |
 | `excel_add_hyperlink` | Notes & Links | [→](docs/tools/layout-and-validation.md) |
 | `excel_add_data_validation` | Validation | [→](docs/tools/layout-and-validation.md) |
-| `excel_format_worksheet` | Batch Formatting | [→](docs/tools/layout-and-validation.md) |
-| `excel_batch_format` | Batch Formatting | [→](docs/tools/layout-and-validation.md) |
+| `excel_remove_data_validation` | Validation | [→](docs/tools/layout-and-validation.md) |
+| `excel_format_worksheet` | Batch Formatting (whole-sheet report styling) | [→](docs/tools/layout-and-validation.md) |
+| `excel_batch_format` | Batch Formatting (multi-range operations) | [→](docs/tools/layout-and-validation.md) |
 
 ### Data Utilities & Analytics → [Detailed docs](docs/tools/data-utilities.md)
 
@@ -160,14 +169,11 @@ For detailed parameter references, see the [Tools Reference](docs/tools/README.m
 |------|----------|------|
 | `excel_import_csv` | CSV Transfer | [→](docs/tools/data-utilities.md) |
 | `excel_export_csv` | CSV Transfer | [→](docs/tools/data-utilities.md) |
-| `excel_find_duplicates` | Duplicates | [→](docs/tools/data-utilities.md) |
-| `excel_count_unique_values` | Duplicates | [→](docs/tools/data-utilities.md) |
-| `excel_highlight_duplicates` | Duplicates | [→](docs/tools/data-utilities.md) |
-| `excel_remove_duplicates` | Duplicates | [→](docs/tools/data-utilities.md) |
+| `excel_manage_duplicates` | Duplicates — find/count/highlight/info/unique/remove | [→](docs/tools/data-utilities.md) |
+| `excel_apply_lookup` | Lookups — VLOOKUP or INDEX/MATCH formulas | [→](docs/tools/data-utilities.md) |
 | `excel_text_to_columns` | Transformations | [→](docs/tools/data-utilities.md) |
 | `excel_flash_fill` | Transformations | [→](docs/tools/data-utilities.md) |
-| `excel_vlookup` | Lookups | [→](docs/tools/data-utilities.md) |
-| `excel_index_match` | Lookups | [→](docs/tools/data-utilities.md) |
+| `excel_split_data_to_worksheets` | Transformations | [→](docs/tools/data-utilities.md) |
 | `excel_create_pivot_table` | Pivot Tables | [→](docs/tools/data-utilities.md) |
 | `excel_get_column_stats` | Analytics | [→](docs/tools/data-utilities.md) |
 | `excel_filter_data` | Analytics | [→](docs/tools/data-utilities.md) |
@@ -184,27 +190,23 @@ For detailed parameter references, see the [Tools Reference](docs/tools/README.m
 | `excel_update_chart` | Charts | [→](docs/tools/charts-and-visuals.md) |
 | `excel_delete_chart` | Charts | [→](docs/tools/charts-and-visuals.md) |
 | `excel_list_charts` | Charts | [→](docs/tools/charts-and-visuals.md) |
-| `excel_add_conditional_format` | Conditional Formats | [→](docs/tools/charts-and-visuals.md) |
+| `excel_add_conditional_format` | Conditional Formats (incl. data bars, color scales, icon sets via ruleType) | [→](docs/tools/charts-and-visuals.md) |
 | `excel_remove_conditional_format` | Conditional Formats | [→](docs/tools/charts-and-visuals.md) |
-| `excel_add_data_bar` | Visual Rules | [→](docs/tools/charts-and-visuals.md) |
-| `excel_add_color_scale` | Visual Rules | [→](docs/tools/charts-and-visuals.md) |
-| `excel_add_icon_set` | Visual Rules | [→](docs/tools/charts-and-visuals.md) |
+| `excel_list_conditional_formats` | Conditional Formats | [→](docs/tools/charts-and-visuals.md) |
 | `excel_protect_worksheet` | Protection | [→](docs/tools/protection.md) |
 | `excel_unprotect_worksheet` | Protection | [→](docs/tools/protection.md) |
 | `excel_protect_cells` | Protection | [→](docs/tools/protection.md) |
+| `excel_protect_workbook` | Protection | [→](docs/tools/protection.md) |
+| `excel_unprotect_workbook` | Protection | [→](docs/tools/protection.md) |
 
 ### Formula Engineering & Auditing → [Detailed docs](docs/tools/formula-analysis.md)
 
 | Tool | Category | Docs |
 |------|----------|------|
 | `excel_list_formulas` | Inventory | [→](docs/tools/formula-analysis.md) |
-| `excel_analyze_formula` | Structure Analysis | [→](docs/tools/formula-analysis.md) |
-| `excel_get_dependencies` | Dependencies | [→](docs/tools/formula-analysis.md) |
-| `excel_trace_precedents` | Precedent Tracing | [→](docs/tools/formula-analysis.md) |
-| `excel_trace_dependents` | Dependent Tracing | [→](docs/tools/formula-analysis.md) |
-| `excel_check_circular` | Cycle Detection | [→](docs/tools/formula-analysis.md) |
-| `excel_explain_formula` | Multi-language Explanation | [→](docs/tools/formula-analysis.md) |
-| `excel_audit_formulas` | Automated Audit | [→](docs/tools/formula-analysis.md) |
+| `excel_analyze_formula` | Structure + plain-language explanation | [→](docs/tools/formula-analysis.md) |
+| `excel_trace_references` | Precedent/dependent tracing (direction param) | [→](docs/tools/formula-analysis.md) |
+| `excel_audit_formulas` | Worksheet audit incl. circular-reference scan | [→](docs/tools/formula-analysis.md) |
 
 ### Accounting & Finance → [Detailed docs](docs/tools/README.md#6-accounting--corporate-finance)
 
@@ -215,10 +217,7 @@ For detailed parameter references, see the [Tools Reference](docs/tools/README.m
 | `excel_running_total` | Financial Calculations | [→](docs/tools/financial-calculations.md) |
 | `excel_percentage_of_total` | Financial Calculations | [→](docs/tools/financial-calculations.md) |
 | `excel_year_to_date` | Financial Calculations | [→](docs/tools/financial-calculations.md) |
-| `excel_accounting_format` | Accounting Formats | [→](docs/tools/accounting-formats.md) |
-| `excel_vnd_currency_format` | Accounting Formats | [→](docs/tools/accounting-formats.md) |
-| `excel_negative_red_format` | Accounting Formats | [→](docs/tools/accounting-formats.md) |
-| `excel_show_zeros_instead_of_empty` | Accounting Formats | [→](docs/tools/accounting-formats.md) |
+| `excel_accounting_format` | Accounting Formats (any currency incl. VND via currencySymbol "₫"; negative red/parens) | [→](docs/tools/accounting-formats.md) |
 | `excel_period_comparison` | Financial Analysis | [→](docs/tools/financial-analysis.md) |
 | `excel_variance_analysis` | Financial Analysis | [→](docs/tools/financial-analysis.md) |
 | `excel_check_balance` | Financial Analysis | [→](docs/tools/financial-analysis.md) |

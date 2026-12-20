@@ -311,45 +311,65 @@ describe('ExcelFormatting & Formatting Tools', () => {
   });
 
   describe('ToolHandler Dispatch Integration', () => {
-    it('dispatches font and alignment tools', async () => {
+    it('dispatches font and alignment tools (flat params, post-consolidation)', async () => {
       const fontRes = await handler.executeTool('excel_set_font_style', {
         filename: fileName, worksheet: sheetName, startCell: 'A1',
-        options: { bold: true },
+        bold: true, fontColor: 'FF333333', fontName: 'Arial', fontSize: 14,
       });
       expect(fontRes.success).toBe(true);
+      expect(getWs().getCell('A1').font?.bold).toBe(true);
+      expect(getWs().getCell('A1').font?.name).toBe('Arial');
 
       const alignRes = await handler.executeTool('excel_set_alignment', {
         filename: fileName, worksheet: sheetName, startCell: 'A1',
-        options: { horizontal: 'center' },
+        horizontal: 'center', vertical: 'middle',
       });
       expect(alignRes.success).toBe(true);
 
+      // Legacy alias: center_text still executes through set_alignment.
       const centerRes = await handler.executeTool('excel_center_text', {
         filename: fileName, worksheet: sheetName, startCell: 'B2',
       });
       expect(centerRes.success).toBe(true);
+      expect(getWs().getCell('B2').alignment?.horizontal).toBe('center');
     });
 
-    it('dispatches border and color tools', async () => {
+    it('dispatches border and fill tools (preset / fillType routing)', async () => {
+      // custom preset via edge flags
       expect((await handler.executeTool('excel_set_border', {
         filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'A2',
-        options: { borderStyle: 'thin', top: true },
+        borderStyle: 'thin', top: true,
       })).success).toBe(true);
 
-      expect((await handler.executeTool('excel_apply_all_borders', {
+      // all-borders preset (default) and outline preset
+      expect((await handler.executeTool('excel_set_border', {
         filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'B2',
       })).success).toBe(true);
-
-      expect((await handler.executeTool('excel_apply_outline_border', {
-        filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'B2',
+      expect((await handler.executeTool('excel_set_border', {
+        filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'B2', preset: 'outline',
       })).success).toBe(true);
 
+      // solid fill and gradient fill
+      expect((await handler.executeTool('excel_set_fill', {
+        filename: fileName, worksheet: sheetName, startCell: 'A1', color: 'FFFFEEAA',
+      })).success).toBe(true);
+      expect((await handler.executeTool('excel_set_fill', {
+        filename: fileName, worksheet: sheetName, startCell: 'B2',
+        fillType: 'gradient', color1: 'FFFF0000', color2: 'FF0000FF',
+      })).success).toBe(true);
+
+      // Legacy aliases still execute with their original argument shapes.
       expect((await handler.executeTool('excel_set_background_color', {
         filename: fileName, worksheet: sheetName, startCell: 'A1', color: 'FFFFEEAA',
       })).success).toBe(true);
-
       expect((await handler.executeTool('excel_set_font_color', {
         filename: fileName, worksheet: sheetName, startCell: 'A1', color: 'FF333333',
+      })).success).toBe(true);
+      expect((await handler.executeTool('excel_apply_all_borders', {
+        filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'B2',
+      })).success).toBe(true);
+      expect((await handler.executeTool('excel_apply_outline_border', {
+        filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'B2',
       })).success).toBe(true);
     });
 
@@ -358,25 +378,21 @@ describe('ExcelFormatting & Formatting Tools', () => {
         filename: fileName, worksheet: sheetName, startCell: 'A1', format: '#,##0',
       })).success).toBe(true);
 
-      expect((await handler.executeTool('excel_apply_header_style', {
+      expect((await handler.executeTool('excel_apply_table_style', {
+        filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'D2',
+      })).success).toBe(true);
+
+      expect((await handler.executeTool('excel_format_cells', {
+        filename: fileName, worksheet: sheetName, startCell: 'C3', endCell: 'D4',
+        format: { bold: true, backgroundColor: 'FFFFEEAA' },
+      })).success).toBe(true);
+
+      // Retired tools return a helpful pointer to their replacement.
+      const retired = await handler.executeTool('excel_apply_header_style', {
         filename: fileName, worksheet: sheetName, startCell: 'A1', endCell: 'D1',
-      })).success).toBe(true);
-
-      expect((await handler.executeTool('excel_apply_title_style', {
-        filename: fileName, worksheet: sheetName, startCell: 'A1',
-      })).success).toBe(true);
-
-      expect((await handler.executeTool('excel_apply_currency_format', {
-        filename: fileName, worksheet: sheetName, startCell: 'A1', symbol: '$', decimalPlaces: 2,
-      })).success).toBe(true);
-
-      expect((await handler.executeTool('excel_apply_percentage_format', {
-        filename: fileName, worksheet: sheetName, startCell: 'A1', decimalPlaces: 1,
-      })).success).toBe(true);
-
-      expect((await handler.executeTool('excel_apply_date_format', {
-        filename: fileName, worksheet: sheetName, startCell: 'A1', format: 'short',
-      })).success).toBe(true);
+      });
+      expect(retired.success).toBe(false);
+      expect(retired.error).toContain('excel_apply_table_style');
     });
 
     it('dispatches comments, hyperlinks, and validation tools', async () => {
@@ -394,6 +410,10 @@ describe('ExcelFormatting & Formatting Tools', () => {
 
       expect((await handler.executeTool('excel_add_data_validation', {
         filename: fileName, worksheet: sheetName, cellAddress: 'F3', type: 'whole', formula1: '1', formula2: '100', operator: 'between',
+      })).success).toBe(true);
+
+      expect((await handler.executeTool('excel_remove_data_validation', {
+        filename: fileName, worksheet: sheetName, cellAddress: 'F3',
       })).success).toBe(true);
     });
 

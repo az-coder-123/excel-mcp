@@ -527,6 +527,14 @@ export class ExcelService {
     return this.formatting.removeConditionalFormat(filename, worksheetName, startCell, endCell);
   }
 
+  public async listConditionalFormats(filename: string, worksheetName: string): Promise<OperationResult<{ total: number; rules: Array<{ ref: string; types: string[] }> }>> {
+    return this.formatting.listConditionalFormats(filename, worksheetName);
+  }
+
+  public async removeDataValidation(filename: string, worksheetName: string, cellAddress: string): Promise<OperationResult<void>> {
+    return this.formatting.removeDataValidation(filename, worksheetName, cellAddress);
+  }
+
   // ==================================================================
   // Protection (previously-undispatched tools)
   // ==================================================================

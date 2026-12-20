@@ -6,13 +6,14 @@
 import { ToolDefinition } from '../../types/index.js';
 
 /**
- * Health Check Tool
- * Verify server status, dependencies, and configuration
+ * Server health check
+ * Verifies server status, dependencies, and configuration
  */
 export const SYSTEM_TOOLS: ToolDefinition[] = [
   {
-    name: 'excel_health_check',
-    description: 'Check server health and config',
+    name: 'excel_check_server_health',
+    description:
+      'Check that the Excel MCP server is running correctly: verifies the ExcelJS engine, filesystem access, permission configuration, and basic workbook operations, then returns a status report (healthy/degraded). Call this first when diagnosing connection or permission issues. Takes no parameters.',
     parameters: [],
     requiredPermissions: [],
   },

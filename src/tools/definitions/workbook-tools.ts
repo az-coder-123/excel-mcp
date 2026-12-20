@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const WORKBOOK_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_open_workbook',
-    description: 'Open Excel file for operations',
+    description: 'Open an existing Excel file (.xlsx/.xls) for editing. Required first step before any cell/worksheet operation on that file — other tools reference it by the returned workbook name. To start a new spreadsheet use excel_create_workbook.',
     parameters: [
       {
         name: 'filePath',
@@ -21,7 +21,7 @@ export const WORKBOOK_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_create_workbook',
-    description: 'Create new workbook',
+    description: 'Create a brand-new empty workbook (with one worksheet) at the given path and open it for editing. To open an existing file use excel_open_workbook.',
     parameters: [
       {
         name: 'filename',
@@ -40,7 +40,7 @@ export const WORKBOOK_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_save_workbook',
-    description: 'Save workbook to disk',
+    description: 'Persist all changes of an opened workbook to disk (optionally to a new path). Changes stay in memory until this is called.',
     parameters: [
       {
         name: 'filename',
@@ -59,7 +59,7 @@ export const WORKBOOK_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_close_workbook',
-    description: 'Close workbook, free resources',
+    description: 'Close an opened workbook and free its resources. Unsaved in-memory changes are discarded — save first with excel_save_workbook.',
     parameters: [
       {
         name: 'filename',
@@ -72,7 +72,7 @@ export const WORKBOOK_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_export_worksheet_to_new_file',
-    description: 'Export worksheet to new Excel file',
+    description: 'Copy one worksheet of the opened workbook into a new standalone .xlsx file. To save the whole workbook use excel_save_workbook.',
     parameters: [
       {
         name: 'filename',
@@ -97,7 +97,7 @@ export const WORKBOOK_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_get_workbook_context',
-    description: 'Get workbook context and state',
+    description: 'Get an opened workbook\'s state: worksheet list with dimensions and visibility, and open status. Use it to discover sheet names before reading or writing.',
     parameters: [
       {
         name: 'filename',

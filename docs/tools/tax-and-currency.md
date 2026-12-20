@@ -38,7 +38,7 @@ Calculate progressive (graduated) taxes, such as Personal Income Tax (PIT) or gr
 | `brackets` | ✅ | Array of tax brackets `[{threshold: number, rate: number}]`, sorted ascending by threshold |
 | `outputRange` | ✅ | Range where computed tax amounts will be written (e.g., `B2`) |
 
-### Example Tax Brackets (Vietnam PIT Biểu thuế luỹ tiến từng phần)
+### Example Tax Brackets (Vietnam progressive PIT)
 
 ```json
 [

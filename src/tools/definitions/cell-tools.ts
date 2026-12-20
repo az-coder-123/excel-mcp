@@ -8,7 +8,7 @@ import { ToolDefinition } from '../../types/index.js';
 export const CELL_TOOLS: ToolDefinition[] = [
   {
     name: 'excel_read_cell',
-    description: 'Read single cell value',
+    description: 'Read a single cell\'s value (with its type: string/number/boolean/date/formula/error). For a multi-cell block use excel_read_range; for type + formula metadata only use excel_get_cell_info.',
     parameters: [
       {
         name: 'filename',
@@ -33,7 +33,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_read_range',
-    description: 'Read cell range values',
+    description: 'Read all values in a rectangular range as a 2D array. For one cell use excel_read_cell.',
     parameters: [
       {
         name: 'filename',
@@ -64,7 +64,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_write_cell',
-    description: 'Write value to cell',
+    description: 'Write a value into one cell — plain text, number, boolean, or a formula string starting with "=". For many cells at once use excel_write_batch.',
     parameters: [
       {
         name: 'filename',
@@ -95,7 +95,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_write_batch',
-    description: 'Write multiple cells at once',
+    description: 'Write many cells in one call (array of {cellAddress, value}). Faster than repeated excel_write_cell calls.',
     parameters: [
       {
         name: 'filename',
@@ -130,7 +130,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_get_cell_info',
-    description: 'Get cell details (type, formula)',
+    description: 'Inspect one cell\'s metadata: value type and the underlying formula (if any). For the value itself use excel_read_cell.',
     parameters: [
       {
         name: 'filename',
@@ -155,7 +155,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_copy_range',
-    description: 'Copy cell range to location',
+    description: 'Copy a cell range (values and formatting) to another location, optionally on a different worksheet. To duplicate a whole sheet use excel_copy_worksheet.',
     parameters: [
       {
         name: 'filename',
@@ -198,7 +198,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_find_replace',
-    description: 'Find and replace text',
+    description: 'Replace text across a worksheet (optionally case-sensitive and/or whole-cell). To locate values without changing them use excel_search.',
     parameters: [
       {
         name: 'filename',
@@ -241,7 +241,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_sort_range',
-    description: 'Sort range by column',
+    description: 'Sort a rectangular range by one column, ascending or descending.',
     parameters: [
       {
         name: 'filename',
@@ -284,7 +284,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_get_named_ranges',
-    description: 'List named ranges',
+    description: 'List the workbook\'s named ranges with their definitions. Create names with excel_add_named_range.',
     parameters: [
       {
         name: 'filename',
@@ -297,7 +297,7 @@ export const CELL_TOOLS: ToolDefinition[] = [
   },
   {
     name: 'excel_add_named_range',
-    description: 'Create named range',
+    description: 'Define a named range — a readable alias for a cell range, usable in formulas. List existing names with excel_get_named_ranges.',
     parameters: [
       {
         name: 'filename',
@@ -333,8 +333,8 @@ export const CELL_TOOLS: ToolDefinition[] = [
     requiredPermissions: ['write'],
   },
   {
-    name: 'excel_calculate_formula',
-    description: 'Recalculate all formulas',
+    name: 'excel_recalculate_formulas',
+    description: 'Recalculate every formula in the workbook and return the updated results. Call it after writing formulas (excel_write_cell / excel_write_batch) to refresh cached values.',
     parameters: [
       {
         name: 'filename',

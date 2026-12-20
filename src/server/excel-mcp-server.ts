@@ -16,8 +16,8 @@ import { Logger } from '../utils/logger.js';
 import { PermissionChecker } from '../security/permission-checker.js';
 import { ExcelService } from '../services/excel-service.js';
 import { ToolHandler } from '../tools/tool-handler.js';
-import { TOOL_DEFINITIONS } from '../tools/tool-definitions.js';
-import { ServerConfig, PermissionConfig } from '../types/index.js';
+import { getActiveToolDefinitions, getToolProfileInfo, resolveToolProfile } from '../tools/tool-profiles.js';
+import { ServerConfig, PermissionConfig, ToolDefinition } from '../types/index.js';
 
 export class ExcelMCPServer {
   private server: Server;
@@ -61,7 +61,10 @@ export class ExcelMCPServer {
     );
 
     this.setupHandlers();
-    this.logger.info('Excel MCP Server initialized');
+    const profileInfo = getToolProfileInfo(this.config.toolProfile);
+    this.logger.info(
+      `Excel MCP Server initialized (profile: ${profileInfo.profile}, advertising ${profileInfo.advertisedToolCount}/${profileInfo.totalToolCount} tools)`
+    );
   }
 
   /**
@@ -89,6 +92,7 @@ export class ExcelMCPServer {
       logLevel: 'info',
       maxConcurrentOperations: 10,
       operationTimeout: 30000,
+      toolProfile: resolveToolProfile(process.env.MCP_TOOL_PROFILE),
     };
 
     return {
@@ -105,11 +109,12 @@ export class ExcelMCPServer {
    * Set up MCP request handlers
    */
   private setupHandlers(): void {
-    // Handle list tools request
+    // Handle list tools request (advertises only the active tool profile)
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {
-      this.logger.debug('Listing available tools');
+      const activeTools = getActiveToolDefinitions(this.config.toolProfile);
+      this.logger.debug(`Listing available tools (${activeTools.length} advertised)`);
 
-      const tools: Tool[] = TOOL_DEFINITIONS.map((def) => ({
+      const tools: Tool[] = activeTools.map((def) => ({
         name: def.name,
         description: def.description,
         inputSchema: this.buildInputSchema(def),
@@ -137,7 +142,7 @@ export class ExcelMCPServer {
   /**
    * Build JSON Schema for tool input
    */
-  private buildInputSchema(toolDef: typeof TOOL_DEFINITIONS[0]): Tool['inputSchema'] {
+  private buildInputSchema(toolDef: ToolDefinition): Tool['inputSchema'] {
     const properties: Record<string, object> = {};
     const required: string[] = [];
 
